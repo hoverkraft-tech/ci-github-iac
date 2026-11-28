@@ -29,7 +29,6 @@ jobs:
     permissions:
       actions: read
       contents: read
-      pull-requests: write
     uses: $/.github/workflows/__test-actions-vm-test.yml
   test-vm-destroy:
     permissions:
@@ -40,19 +39,16 @@ jobs:
     permissions:
       actions: read
       contents: read
-      pull-requests: write
     uses: $/.github/workflows/__test-actions-ansible-test.yml
   test-molecule:
     permissions:
       actions: read
       contents: read
-      pull-requests: write
     uses: $/.github/workflows/__test-actions-ansible-test-molecule.yml
   test-opentofu:
     permissions:
       actions: read
       contents: read
-      pull-requests: write
     uses: $/.github/workflows/__test-actions-opentofu-test.yml
 
   reports:
