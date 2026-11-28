@@ -2,12 +2,6 @@
 
 # ![Icon](data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGNsYXNzPSJmZWF0aGVyIGZlYXRoZXItY2hlY2stY2lyY2xlIiBjb2xvcj0icHVycGxlIj48cGF0aCBkPSJNMjIgMTEuMDhWMTJhMTAgMTAgMCAxIDEtNS45My05LjE0Ij48L3BhdGg+PHBvbHlsaW5lIHBvaW50cz0iMjIgNCAxMiAxNC4wMSA5IDExLjAxIj48L3BvbHlsaW5lPjwvc3ZnPg==) GitHub Action: VM - Test
 
-<div align="center">
-  <img src="../../../.github/logo.svg" width="60px" align="center" alt="VM - Test" />
-</div>
-
----
-
 <!-- header:end -->
 <!-- badges:start -->
 
@@ -22,7 +16,7 @@
 
 ## Overview
 
-Validate VM state with Goss, publish summaries and PR comments, and upload JUnit results.
+Run vm tests and retain validated native evidence for consolidated CI reporting.
 
 Validate a disposable Linux VM with Goss and publish JUnit results.
 
@@ -52,25 +46,17 @@ report, a nonempty regular file up to 20 MiB. Missing, empty and fully skipped
 suites fail. Reports are collected after failed assertions; private guest test
 files are then removed. Incomplete transfers are never published.
 
-### Publish results
+### Retain results
 
-Each invocation publishes native JUnit plus a sanitized execution-status report
-through Hoverkraft's report parser: job summary, annotations and, on eligible
-pull requests, an updated comment. Use a distinct stable `report-name` for each
-step and matrix scenario. Comments use `github.token` and require
-`pull-requests: write`; fork PRs still receive summaries and artifacts.
-Do not use `pull_request_target` to execute untrusted suites.
-
-Completed reports are retained as a unique GitHub artifact for seven days, even
-after parser or comment failure. Raw command output and exceptions are excluded
-from the execution-status report. Native Goss reports retain assertion details:
-use synthetic expectations and never match or print credentials. Infrastructure
-assertions produce test results, not application code coverage.
-
-See the [lifecycle example](../create/README.md#compose-the-vm-actions).
-For consolidated comments, set `comment: false` and call the common `ci-reports`
-workflow after all test jobs. Native report artifacts use the `ci-reports-` prefix
-and the current run attempt, so earlier attempts cannot leak stale results.
+Each invocation registers its expected native Goss JUnit report before testing,
+then validates and retains it even after assertion failures. No synthetic test
+case is added for execution status. VM cleanup stays with the caller.
+Native assertion details are public: never match or print credentials.
+Infrastructure assertions produce test results, not application code coverage.
+Call common ci-reports once after all test jobs. Producers need contents: read
+and actions: read; comments and summaries belong to the reporting workflow.
+Use a separate CI complete gate for all required jobs and reporting.
+Never use pull_request_target to execute untrusted suites.
 
 <!-- overview:end -->
 <!-- usage:start -->
@@ -78,7 +64,7 @@ and the current run attempt, so earlier attempts cannot leak stale results.
 ## Usage
 
 ```yaml
-- uses: hoverkraft-tech/ci-github-iac/actions/vm/test@ea900e96c5330ad3da233ae05601fa4800eebeb4 # 1.3.2
+- uses: hoverkraft-tech/ci-github-iac/actions/vm/test@c931a508d00f4c76d8e9395dafc9ef11d26123d6 # refactor/unified-ci-reporting
   with:
     # VM reference returned by vm/create in the same job; works with either backend.
     # This input is required.
@@ -94,14 +80,6 @@ and the current run attempt, so earlier attempts cannot leak stale results.
     # Combined Goss setup and execution timeout, from 1 to 40 minutes.
     # Default: `10`
     test-timeout-minutes: "10"
-
-    # Summary and PR comment title. Use a distinct stable name for each test step and matrix scenario.
-    # Default: `VM test results`
-    report-name: VM test results
-
-    # Publish an individual PR comment. Set false when using the shared ci-reports workflow; summaries, annotations and artifacts remain enabled.
-    # Default: `true`
-    comment: "true"
 ```
 
 <!-- usage:end -->
@@ -109,19 +87,24 @@ and the current run attempt, so earlier attempts cannot leak stale results.
 
 ## Inputs
 
-| **Input**                  | **Description**                                                                                                                             | **Required** | **Default**       |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | ----------------- |
-| **`vm`**                   | VM reference returned by vm/create in the same job; works with either backend.                                                              | **true**     | -                 |
-| **`goss-file`**            | Required checkout-relative Goss suite, including any referenced Goss files.                                                                 | **true**     | -                 |
-| **`goss-vars`**            | Optional checkout-relative JSON or YAML variables file. Use values suitable for public reports.                                             | **false**    | -                 |
-| **`test-timeout-minutes`** | Combined Goss setup and execution timeout, from 1 to 40 minutes.                                                                            | **false**    | `10`              |
-| **`report-name`**          | Summary and PR comment title. Use a distinct stable name for each test step and matrix scenario.                                            | **false**    | `VM test results` |
-| **`comment`**              | Publish an individual PR comment. Set false when using the shared ci-reports workflow; summaries, annotations and artifacts remain enabled. | **false**    | `true`            |
+| **Input**                  | **Description**                                                                                 | **Required** | **Default** |
+| -------------------------- | ----------------------------------------------------------------------------------------------- | ------------ | ----------- |
+| **`vm`**                   | VM reference returned by vm/create in the same job; works with either backend.                  | **true**     | -           |
+| **`goss-file`**            | Required checkout-relative Goss suite, including any referenced Goss files.                     | **true**     | -           |
+| **`goss-vars`**            | Optional checkout-relative JSON or YAML variables file. Use values suitable for public reports. | **false**    | -           |
+| **`test-timeout-minutes`** | Combined Goss setup and execution timeout, from 1 to 40 minutes.                                | **false**    | `10`        |
 
 <!-- inputs:end -->
 <!-- secrets:start -->
 <!-- secrets:end -->
 <!-- outputs:start -->
+
+## Outputs
+
+| **Output**               | **Description**                                                    |
+| ------------------------ | ------------------------------------------------------------------ |
+| **`report-artifact-id`** | Native result artifact ID, discovered automatically by ci-reports. |
+
 <!-- outputs:end -->
 <!-- examples:start -->
 <!-- examples:end -->

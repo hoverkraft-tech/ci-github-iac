@@ -2,12 +2,6 @@
 
 # ![Icon](data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGNsYXNzPSJmZWF0aGVyIGZlYXRoZXItc2VydmVyIiBjb2xvcj0icHVycGxlIj48cmVjdCB4PSIyIiB5PSIyIiB3aWR0aD0iMjAiIGhlaWdodD0iOCIgcng9IjIiIHJ5PSIyIj48L3JlY3Q+PHJlY3QgeD0iMiIgeT0iMTQiIHdpZHRoPSIyMCIgaGVpZ2h0PSI4IiByeD0iMiIgcnk9IjIiPjwvcmVjdD48bGluZSB4MT0iNiIgeTE9IjYiIHgyPSI2LjAxIiB5Mj0iNiI+PC9saW5lPjxsaW5lIHgxPSI2IiB5MT0iMTgiIHgyPSI2LjAxIiB5Mj0iMTgiPjwvbGluZT48L3N2Zz4=) GitHub Action: VM - Create
 
-<div align="center">
-  <img src="../../../.github/logo.svg" width="60px" align="center" alt="VM - Create" />
-</div>
-
----
-
 <!-- header:end -->
 <!-- badges:start -->
 
@@ -47,7 +41,6 @@ After checkout, supply your VM configuration and a
   with:
     vm: ${{ steps.vm.outputs.vm }}
     goss-file: tests/goss.yaml
-    report-name: Infrastructure VM tests
 - name: Destroy VM
   if: ${{ always() && steps.vm.outputs.vm != '' }}
   uses: hoverkraft-tech/ci-github-iac/actions/vm/destroy@<same-reviewed-full-commit-sha>
@@ -61,9 +54,9 @@ check deployment, idempotence and reboot against the same VM.
 Reference the creation step's `name` and `ssh-config` outputs in that scenario's
 inventory; Molecule's target and sequence are configured by the scenario.
 
-Default GitHub reporting needs `pull-requests: write` for PR comments. Other
-reporting modes and permissions are documented by `vm/test`. The maintained
-[VM test workflow](../../../.github/workflows/__test-actions-vm-test.yml) also
+Call common `ci-reports` once after all producers to publish the consolidated
+report, then use a separate `CI complete` gate. Producers need `actions: read`.
+The maintained [VM test workflow](../../../.github/workflows/__test-actions-vm-test.yml) also
 covers failures and repeated tests. No consumer Makefile is required.
 
 ### Runner and configuration
@@ -172,7 +165,7 @@ configuration private. `vm/test` uses it internally to open fresh guest logins.
 ## Usage
 
 ```yaml
-- uses: hoverkraft-tech/ci-github-iac/actions/vm/create@ea900e96c5330ad3da233ae05601fa4800eebeb4 # 1.3.2
+- uses: hoverkraft-tech/ci-github-iac/actions/vm/create@c931a508d00f4c76d8e9395dafc9ef11d26123d6 # refactor/unified-ci-reporting
   with:
     # Creation backend, lima (default) or qemu. Testing and cleanup use the returned vm reference without another backend choice.
     # Default: `lima`
