@@ -58,33 +58,15 @@ class PublishedReports {
 			return { directory: root, artifact, files, text, result };
 		});
 	}
-	async discardFailures() {
+	async negativeFixtures() {
 		const directory = process.env.EVIDENCE_DIRECTORY;
 		const count = fs
 			.readdirSync(directory, { recursive: true })
 			.filter((file) => path.basename(file) === "result.json").length;
-		const reports = await this.read(count);
-		const artifacts = await this.github.paginate(
-			this.github.rest.actions.listWorkflowRunArtifacts,
-			{ ...this.context.repo, run_id: this.context.runId, per_page: 100 },
-		);
-		for (const { result } of reports.filter(
-			({ result }) => result.outcome !== "success" || result.errors.length,
-		)) {
-			const names = [
-				`ci-report-v2-result-${result.id}`,
-				`ci-report-v2-registration-${result.id}`,
-			];
-			const owned = artifacts.filter((artifact) =>
-				names.includes(artifact.name),
-			);
-			assert.equal(owned.length, 2);
-			for (const artifact of owned)
-				await this.github.rest.actions.deleteArtifact({
-					...this.context.repo,
-					artifact_id: artifact.id,
-				});
-		}
+		return (await this.read(count))
+			.filter(({ result }) => result.outcome !== "success")
+			.map(({ artifact }) => artifact.id)
+			.join(",");
 	}
 }
 module.exports = { PublishedReports };

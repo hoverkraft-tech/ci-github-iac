@@ -8,7 +8,7 @@ permissions: {}
 
 jobs:
   linter:
-    uses: hoverkraft-tech/ci-github-common/.github/workflows/linter.yml@c0b651dd3d5f9ce5eff49c3c675c1f5c7f2ca581 # PR #683 (unreleased)
+    uses: hoverkraft-tech/ci-github-common/.github/workflows/linter.yml@24f2afc2ecc7a7a70021600055217d25fc102f88 # PR #683 (unreleased)
     with:
       linter-env: |
         FILTER_REGEX_EXCLUDE=/(\.cache|\.reports)/
@@ -27,7 +27,7 @@ jobs:
     uses: $/.github/workflows/__test-actions-vm-create.yml
   test-vm-test:
     permissions:
-      actions: write
+      actions: read
       contents: read
       pull-requests: write
     uses: $/.github/workflows/__test-actions-vm-test.yml
@@ -38,19 +38,19 @@ jobs:
     uses: $/.github/workflows/__test-actions-vm-destroy.yml
   test-ansible:
     permissions:
-      actions: write
+      actions: read
       contents: read
       pull-requests: write
     uses: $/.github/workflows/__test-actions-ansible-test.yml
   test-molecule:
     permissions:
-      actions: write
+      actions: read
       contents: read
       pull-requests: write
     uses: $/.github/workflows/__test-actions-ansible-test-molecule.yml
   test-opentofu:
     permissions:
-      actions: write
+      actions: read
       contents: read
       pull-requests: write
     uses: $/.github/workflows/__test-actions-opentofu-test.yml
@@ -65,7 +65,7 @@ jobs:
       - test-ansible
       - test-molecule
       - test-opentofu
-    uses: hoverkraft-tech/ci-github-common/.github/workflows/ci-reports.yml@c0b651dd3d5f9ce5eff49c3c675c1f5c7f2ca581 # PR #683 (unreleased)
+    uses: hoverkraft-tech/ci-github-common/.github/workflows/ci-reports.yml@24f2afc2ecc7a7a70021600055217d25fc102f88 # PR #683 (unreleased)
     permissions:
       actions: read
       contents: read
@@ -94,6 +94,6 @@ jobs:
     timeout-minutes: 5
     permissions: {}
     steps:
-      - uses: hoverkraft-tech/ci-github-common/actions/check-jobs@c0b651dd3d5f9ce5eff49c3c675c1f5c7f2ca581 # PR #683 (unreleased)
+      - uses: hoverkraft-tech/ci-github-common/actions/check-jobs@24f2afc2ecc7a7a70021600055217d25fc102f88 # PR #683 (unreleased)
         with:
           job-results: ${{ toJSON(needs) }}

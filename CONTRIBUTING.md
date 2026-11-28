@@ -307,3 +307,9 @@ The safety-only helper in `actions/_internal/native-reports.cjs` stages regular
 XML files into fresh recorder storage. It never retains environment directories,
 VM state, secrets or raw command logs. Each action keeps resource cleanup in its
 existing lifecycle, including after execution and reporting failures.
+
+Shared VM command and workspace helpers are measured by `vm/create`; runtime
+ownership and cleanup are measured by `vm/destroy`. The native report staging
+helper is measured by `vm/test`. Other suites still test shared behavior without
+submitting overlapping primary coverage for those same files. Explicit exclusions
+keep maintained code in action directories named `test` measurable on Node 24.

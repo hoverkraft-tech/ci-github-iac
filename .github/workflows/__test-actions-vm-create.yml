@@ -19,7 +19,7 @@ jobs:
           persist-credentials: false
       # jscpd:ignore-end
       - name: Act - Run vm/create unit tests
-        uses: hoverkraft-tech/ci-github-nodejs/actions/test@64899fdf0e6164bf96c679ed574b5c9cd13f2a99 # PR #624 (unreleased)
+        uses: hoverkraft-tech/ci-github-nodejs/actions/test@be526fc1367b1e06482052d80e449c063fb7507c # PR #624 (unreleased)
         with:
           test-results: junit.xml
           test-coverage: lcov.info

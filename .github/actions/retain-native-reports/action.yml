@@ -33,7 +33,7 @@ runs:
           stageNativeReports(process.env.NATIVE_REPORTS.split(/\r?\n/).filter(Boolean), process.env.REPORT_DIRECTORY);
     - id: reports
       if: ${{ !cancelled() }}
-      uses: hoverkraft-tech/ci-github-common/actions/quality/record-ci-reports@c0b651dd3d5f9ce5eff49c3c675c1f5c7f2ca581 # PR #683 (unreleased)
+      uses: hoverkraft-tech/ci-github-common/actions/quality/record-ci-reports@24f2afc2ecc7a7a70021600055217d25fc102f88 # PR #683 (unreleased)
       with:
         operation: finalize
         recording: ${{ inputs.recording }}

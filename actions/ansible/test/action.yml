@@ -51,7 +51,7 @@
 # the consolidated report or comment. Never use pull_request_target for tests.
 ---
 name: Ansible - Test
-description: Run ansible tests and retain validated native evidence for consolidated CI reporting.
+description: Run Ansible tests and retain validated native evidence for consolidated CI reporting.
 author: Hoverkraft
 branding:
   icon: check-circle
@@ -115,7 +115,7 @@ runs:
       with:
         definition: '{"name":"Ansible tests","reports":[{"kind":"test","pattern":"*.xml"}]}'
         operation: prepare
-      uses: hoverkraft-tech/ci-github-common/actions/quality/record-ci-reports@c0b651dd3d5f9ce5eff49c3c675c1f5c7f2ca581 # PR #683 (unreleased)
+      uses: hoverkraft-tech/ci-github-common/actions/quality/record-ci-reports@24f2afc2ecc7a7a70021600055217d25fc102f88 # PR #683 (unreleased)
 
     - name: Set up the controller Python
       if: steps.inputs.outputs.mode == 'playbook'

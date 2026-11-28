@@ -69,7 +69,7 @@ runs:
       with:
         definition: '{"name":"VM tests","reports":[{"kind":"test","pattern":"*.xml"}]}'
         operation: prepare
-      uses: hoverkraft-tech/ci-github-common/actions/quality/record-ci-reports@c0b651dd3d5f9ce5eff49c3c675c1f5c7f2ca581 # PR #683 (unreleased)
+      uses: hoverkraft-tech/ci-github-common/actions/quality/record-ci-reports@24f2afc2ecc7a7a70021600055217d25fc102f88 # PR #683 (unreleased)
 
     - name: Run Goss assertions
       id: test
