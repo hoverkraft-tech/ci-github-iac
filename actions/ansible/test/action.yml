@@ -43,26 +43,15 @@
 #
 # ### Publish results
 #
-# Hoverkraft's `parse-ci-reports` publishes native JUnit as summaries, annotations
-# and a stable PR comment. Test output and task results appear in these reports;
-# use synthetic data suitable for the repository's visibility. The collection
-# action also publishes its own summary.
-#
-# Report collection runs after upstream failures, including when the upstream
-# action does not export its report output. Reports are uploaded with a unique
-# artifact name and seven-day retention, including after parsing or commenting
-# errors. Missing reports fail the action. Failed tests remain failures. No custom
-# test runner or Docker lifecycle is maintained here.
-#
-# Grant `pull-requests: write` for comments. Fork PR comments are skipped.
-# Never run untrusted tests through `pull_request_target`. Use distinct report names
-# for matrix entries.
-# For consolidated comments, set `comment: false` and call the common `ci-reports`
-# workflow after all test jobs. Native report artifacts use the `ci-reports-` prefix
-# and the current run attempt, so earlier attempts cannot leak stale results.
+# Native JUnit is validated and retained through common record-ci-reports.
+# Use synthetic expectations: native reports may contain assertion details.
+# Call ci-reports once after every producer and add a separate CI complete gate.
+# Producers need contents: read and actions: read, without comment permissions.
+# Upstream collection sanity owns its diagnostic summary. It does not create
+# the consolidated report or comment. Never use pull_request_target for tests.
 ---
 name: Ansible - Test
-description: Run Ansible test playbooks and collection sanity with native reports, PR comments and artifacts.
+description: Run ansible tests and retain validated native evidence for consolidated CI reporting.
 author: Hoverkraft
 branding:
   icon: check-circle
@@ -92,12 +81,10 @@ inputs:
   galaxy-requirements:
     description: Optional checkout-relative Galaxy requirements file for third-party role and collection dependencies.
     default: ""
-  report-name:
-    description: Stable summary and PR comment title, distinct for each test step or matrix entry.
-    default: Ansible test results
-  comment:
-    description: Publish an individual PR comment. Set false when using the shared ci-reports workflow; summaries, annotations and artifacts remain enabled.
-    default: "true"
+outputs:
+  report-artifact-id:
+    description: Native result artifact ID, discovered automatically by ci-reports.
+    value: ${{ steps.reports.outputs.artifact-id }}
 runs:
   using: composite
   steps:
@@ -123,6 +110,13 @@ runs:
             core.setFailed(error.message);
           }
 
+    - name: Register expected native test reports
+      id: recording
+      with:
+        definition: '{"name":"Ansible tests","reports":[{"kind":"test","pattern":"*.xml"}]}'
+        operation: prepare
+      uses: hoverkraft-tech/ci-github-common/actions/quality/record-ci-reports@c0b651dd3d5f9ce5eff49c3c675c1f5c7f2ca581 # PR #683 (unreleased)
+
     - name: Set up the controller Python
       if: steps.inputs.outputs.mode == 'playbook'
       uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -144,6 +138,7 @@ runs:
           core.addPath(path.join(runtime, 'bin'));
 
     - name: Execute Ansible test playbook
+      id: playbook
       if: steps.inputs.outputs.mode == 'playbook'
       uses: dawidd6/action-ansible-playbook@126642a1c6ce512da255ef2b41e8ee90f0077474 # v9
       env:
@@ -187,31 +182,12 @@ runs:
             core.setFailed(error.message);
           }
 
-    - name: Parse Ansible reports
-      if: ${{ always() && steps.collect.outputs.report-files != '' }}
-      id: parse
-      uses: hoverkraft-tech/ci-github-common/actions/quality/parse-ci-reports@d606f77fad305ef07dfde3db5270f5e324019c97 # 4.2.4
+    - name: Retain Ansible native evidence
+      id: reports
+      if: ${{ !cancelled() && steps.recording.outcome == 'success' }}
+      uses: $/.github/actions/retain-native-reports
       with:
-        report-name: ${{ inputs.report-name }}
-        report-paths: ${{ steps.collect.outputs.report-files }}
-        path-mapping: ${{ github.workspace }}:.
-        output-format: summary,markdown,annotations
-
-    - name: Add Ansible PR comment
-      if: >-
-        ${{ always() && inputs.comment == 'true' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && steps.parse.outputs.markdown != '' }}
-      uses: hoverkraft-tech/ci-github-common/actions/create-or-update-comment@d606f77fad305ef07dfde3db5270f5e324019c97 # 4.2.4
-      with:
-        title: ${{ inputs.report-name }}
-        body: ${{ steps.parse.outputs.markdown }}
-        token: ${{ github.token }}
-
-    - name: Upload Ansible reports
-      if: ${{ always() && steps.collect.outputs.report-files != '' }}
-      id: upload
-      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-      with:
-        name: ci-reports-${{ github.run_attempt }}-${{ github.job }}-${{ steps.inputs.outputs.id }}
-        path: ${{ steps.collect.outputs.report-files }}
-        if-no-files-found: error
-        retention-days: 7
+        outcome: ${{ (steps.inputs.outputs.mode == 'playbook' && steps.playbook.outcome == 'success' || steps.inputs.outputs.mode == 'sanity' && steps.sanity.outcome == 'success') && steps.collect.outcome == 'success' && 'success' || 'failure' }}
+        files: ${{ steps.collect.outputs.report-files }}
+        report-directory: ${{ steps.recording.outputs.report-directory }}
+        recording: ${{ steps.recording.outputs.recording }}

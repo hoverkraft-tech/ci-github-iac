@@ -74,11 +74,12 @@ action-test workflows for actual
 VM behavior. PR CI verifies action outcomes across successful assertions, failed
 assertions and failed startup, without a consumer Makefile. It repeats tests on
 the same guest to verify independent reports, collects native Goss JUnit
-after assertion failures, and verifies action-owned parsing, summaries and
-artifact uploads. PR comments reuse stable titles; fork and Dependabot runs skip
-comments. Tests inspect native report files and GitHub artifacts directly, and
-check published summaries through PR comments when comments are enabled.
-Consumer workflows grant comment permissions and always schedule cleanup.
+after assertion failures, and verifies native byte preservation and the common
+recording contract. The dedicated test workflows download result artifacts through
+the shared action and check native content, checksums and private-data exclusion.
+Verified negative fixture artifacts are deleted by the test harness before the
+outer reporting job, so expected fixture failures do not become real CI findings.
+Consumers always schedule infrastructure cleanup.
 Hosted scenarios are the primary checks for public action behavior. Unit tests
 call action modules directly where they add distinct coverage:
 input boundaries, process ownership, failed rollback or deletion, corrupted
@@ -100,8 +101,8 @@ directory. Development dependencies supply the same Toolkit helpers injected by
 the pinned GitHub Script action; production scripts receive them from the caller.
 For example, run `npm --prefix actions/vm/create ci` followed by
 `npm --prefix actions/vm/create test` for creation tests. Hosted unit jobs run
-`npm run test:ci`: the `pretest:ci` hook creates the
-coverage directory, then Node.js writes console results and `coverage/lcov.info`.
+`npm run test:ci`: the command writes console output, JUnit and LCOV into the fresh `CI_REPORTS_DIR`,
+with coverage enabled only when `CI_TEST_COVERAGE` is true.
 Generated coverage files are gitignored. `make test` discovers the action packages,
 installs their locked test dependencies and runs each suite, stopping on failure.
 Keep reusable test helpers in `tests/helpers/` and synthetic inputs in
@@ -288,3 +289,21 @@ Reuse official setup and native execution, keeping only this reporting gap here.
 
 Renovate maintains the fixture's `.opentofu-version` and the adapter's Node version;
 Dependabot maintains the upstream setup Action. Generate its reference with `make docs`.
+
+## CI reporting ownership
+
+The VM, Ansible, Molecule and OpenTofu test actions register promised reports
+before execution and finalize them through common `record-ci-reports`. Only
+native outcomes are counted; execution and cleanup status stay on the producer.
+No action posts its own CI comment or generic summary. Upstream Ansible sanity
+keeps its own tool summary, while common owns the consolidated evidence view.
+
+One outer `ci-reports` publishes all evidence. A separate required `CI complete`
+job uses common `check-jobs`, requiring every producer and reporting to succeed.
+Native test failures can be reported successfully while the gate remains red.
+No report-plan output or coverage inventory is forwarded between callers.
+
+The safety-only helper in `actions/_internal/native-reports.cjs` stages regular
+XML files into fresh recorder storage. It never retains environment directories,
+VM state, secrets or raw command logs. Each action keeps resource cleanup in its
+existing lifecycle, including after execution and reporting failures.

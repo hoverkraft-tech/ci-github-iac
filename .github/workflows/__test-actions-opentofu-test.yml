@@ -8,6 +8,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
+      actions: read
       contents: read
     steps:
       - name: Arrange - Checkout reporting adapter
@@ -15,19 +16,19 @@ jobs:
         with:
           persist-credentials: false
       - name: Act - Test native report validation
-        uses: hoverkraft-tech/ci-github-nodejs/actions/test@98d91b1cc347efc64cd5fb20bc0ebc076acad114 # 3.1.0
+        uses: hoverkraft-tech/ci-github-nodejs/actions/test@64899fdf0e6164bf96c679ed574b5c9cd13f2a99 # PR #624 (unreleased)
         with:
+          test-results: junit.xml
+          test-coverage: lcov.info
           working-directory: actions/opentofu/test
           command: test:ci
-          coverage: ""
-          comment: "false"
+          coverage: "true"
   scenarios:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
-      actions: read
+      actions: write
       contents: read
-      pull-requests: write
     strategy:
       fail-fast: false
       matrix:
@@ -51,31 +52,38 @@ jobs:
             if (process.env.SCENARIO === 'init-failure')
               fs.writeFileSync('tests/fixture/opentofu/main.tofu', 'invalid {');
       - name: Act - Run native OpenTofu tests
-        id: test
+        id: opentofu-tests
         continue-on-error: true
         uses: $/actions/opentofu/test
         with:
           working-directory: tests/fixture/opentofu
           tofu-version-file: tests/fixture/opentofu/.opentofu-version
-          report-name: OpenTofu - ${{ matrix.result }}
-          comment: ${{ matrix.result == 'success' && 'true' || 'false' }}
-      - name: Assert - Verify outcomes and published safe reports
+      - name: Arrange - Download scenarios native-artifacts-0 evidence
+        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@c0b651dd3d5f9ce5eff49c3c675c1f5c7f2ca581 # PR #683 (unreleased)
+        with:
+          artifact-ids: ${{ steps.opentofu-tests.outputs.report-artifact-id }}
+          path: ${{ runner.temp }}/native-artifacts-0
+        if: ${{ !cancelled() }}
+      - name: Assert - Verify outcomes and retained safe reports
         if: ${{ always() }}
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
+          EVIDENCE_DIRECTORY: ${{ runner.temp }}/native-artifacts-0
           SCENARIO: ${{ matrix.result }}
-          OUTCOME: ${{ steps.test.outcome }}
+          OUTCOME: ${{ steps.opentofu-tests.outcome }}
         with:
           script: |
             const assert = require('node:assert/strict');
             const { PublishedReports } = require('./tests/helpers/published-reports.cjs');
             const success = process.env.SCENARIO === 'success';
             assert.equal(process.env.OUTCOME, success ? 'success' : 'failure');
-            const [report] = await new PublishedReports(github, context).read('opentofu-test-', 1);
-            assert.deepEqual(report.files.map(file => require('node:path').basename(file)), ['opentofu.junit.xml']);
-            assert.equal(/<(?:failure|error)\b/.test(report.text), !success);
+            const published = new PublishedReports(github, context);
+            const [report] = await published.read(1);
+            assert.deepEqual(report.files.map(file => require('node:path').basename(file)), process.env.SCENARIO === 'init-failure' ? [] : ['opentofu.junit.xml']);
+            assert.equal(report.result.outcome, success ? 'success' : 'failure');
+            assert.equal(/<(?:failure|error)\b/.test(report.text), process.env.SCENARIO === 'assertion-failure');
             assert.ok(!report.text.includes('synthetic-native-test'));
             if (success) {
               assert.match(report.text, /apply_and_read/);
-              await new PublishedReports(github, context).comment('OpenTofu - success');
             }
+            await published.discardFailures();

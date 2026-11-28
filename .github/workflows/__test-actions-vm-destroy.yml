@@ -10,6 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
+      actions: read
       contents: read
     steps:
       - name: Arrange - Checkout action sources
@@ -18,15 +19,18 @@ jobs:
           persist-credentials: false
       # jscpd:ignore-end
       - name: Act - Run vm/destroy unit tests
-        uses: hoverkraft-tech/ci-github-nodejs/actions/test@98d91b1cc347efc64cd5fb20bc0ebc076acad114 # 3.1.0
+        uses: hoverkraft-tech/ci-github-nodejs/actions/test@64899fdf0e6164bf96c679ed574b5c9cd13f2a99 # PR #624 (unreleased)
         with:
+          test-results: junit.xml
+          test-coverage: lcov.info
           working-directory: actions/vm/destroy
           command: test:ci
-          coverage: ""
+          coverage: "true"
   deletion:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
+      actions: read
       contents: read
     strategy:
       fail-fast: false

@@ -8,7 +8,7 @@ permissions: {}
 
 jobs:
   linter:
-    uses: hoverkraft-tech/ci-github-common/.github/workflows/linter.yml@d606f77fad305ef07dfde3db5270f5e324019c97 # 4.2.4
+    uses: hoverkraft-tech/ci-github-common/.github/workflows/linter.yml@c0b651dd3d5f9ce5eff49c3c675c1f5c7f2ca581 # PR #683 (unreleased)
     with:
       linter-env: |
         FILTER_REGEX_EXCLUDE=/(\.cache|\.reports)/
@@ -20,35 +20,80 @@ jobs:
       pull-requests: write
       security-events: write
       statuses: write
-  test-action-vm-create:
-    permissions:
-      contents: read
-    uses: $/.github/workflows/__test-actions-vm-create.yml
-  test-action-vm-test:
+  test-vm-create:
     permissions:
       actions: read
+      contents: read
+    uses: $/.github/workflows/__test-actions-vm-create.yml
+  test-vm-test:
+    permissions:
+      actions: write
       contents: read
       pull-requests: write
     uses: $/.github/workflows/__test-actions-vm-test.yml
-  test-action-vm-destroy:
-    permissions:
-      contents: read
-    uses: $/.github/workflows/__test-actions-vm-destroy.yml
-  test-action-ansible-test:
+  test-vm-destroy:
     permissions:
       actions: read
+      contents: read
+    uses: $/.github/workflows/__test-actions-vm-destroy.yml
+  test-ansible:
+    permissions:
+      actions: write
       contents: read
       pull-requests: write
     uses: $/.github/workflows/__test-actions-ansible-test.yml
-  test-action-ansible-test-molecule:
+  test-molecule:
     permissions:
-      actions: read
+      actions: write
       contents: read
       pull-requests: write
     uses: $/.github/workflows/__test-actions-ansible-test-molecule.yml
-  test-action-opentofu-test:
+  test-opentofu:
+    permissions:
+      actions: write
+      contents: read
+      pull-requests: write
+    uses: $/.github/workflows/__test-actions-opentofu-test.yml
+
+  reports:
+    if: always()
+    needs:
+      - linter
+      - test-vm-create
+      - test-vm-test
+      - test-vm-destroy
+      - test-ansible
+      - test-molecule
+      - test-opentofu
+    uses: hoverkraft-tech/ci-github-common/.github/workflows/ci-reports.yml@c0b651dd3d5f9ce5eff49c3c675c1f5c7f2ca581 # PR #683 (unreleased)
     permissions:
       actions: read
       contents: read
       pull-requests: write
-    uses: $/.github/workflows/__test-actions-opentofu-test.yml
+      code-quality: write
+      id-token: write
+      security-events: write
+    with:
+      job-results: ${{ toJSON(needs) }}
+
+  complete:
+    name: CI complete
+    if: always()
+    needs:
+      [
+        linter,
+        test-vm-create,
+        test-vm-test,
+        test-vm-destroy,
+        test-ansible,
+        test-molecule,
+        test-opentofu,
+        reports,
+      ]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - uses: hoverkraft-tech/ci-github-common/actions/check-jobs@c0b651dd3d5f9ce5eff49c3c675c1f5c7f2ca581 # PR #683 (unreleased)
+        with:
+          job-results: ${{ toJSON(needs) }}

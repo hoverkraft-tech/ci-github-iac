@@ -8,6 +8,8 @@ Status: Accepted. Implementation is under review in
 Extends the backend and test execution contracts in
 [ADR 0001](0001-vm-actions.md) and supersedes its mandatory external entrypoints.
 
+Reporting responsibilities are superseded by [ADR 0003](0003-consolidated-native-ci-reports.md).
+
 ## Context
 
 The Proxmox installation consumer needs direct QEMU because installation inside

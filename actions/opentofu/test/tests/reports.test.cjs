@@ -57,8 +57,8 @@ suite("Native OpenTofu reporting boundaries", () => {
 		const result = OpenTofuReport.parse(events, 1);
 		// Assert
 		assert.equal(result.passed, false);
-		assert.match(result.xml, /execution-and-cleanup/);
-		assert.match(result.xml, /errors="1"/);
+		assert.doesNotMatch(result.xml, /execution-and-cleanup/);
+		assert.match(result.xml, /errors="0"/);
 	});
 
 	for (const [name, events] of [

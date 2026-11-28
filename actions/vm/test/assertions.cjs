@@ -25,12 +25,10 @@ class GuestAssertions {
 	}
 
 	async run(vm, { exec, io }) {
-		this.report = undefined;
 		this.reportFiles = [];
 		await io.mkdirP(this.directory);
 		const directory = fs.mkdtempSync(path.join(this.directory, "vm-test-"));
 		this.id = path.basename(directory);
-		const report = path.join(directory, "e2e.junit.xml");
 		const started = performance.now();
 		let failed = false;
 		try {
@@ -71,7 +69,7 @@ class GuestAssertions {
 			try {
 				this.goss.validateReports(this.reportFiles);
 			} catch (error) {
-				// Empty native suites cannot replace the failed execution summary.
+				// Empty native suites cannot satisfy the promised test report.
 				this.reportFiles = [];
 				throw error;
 			}
@@ -84,25 +82,6 @@ class GuestAssertions {
 				failed = true;
 			}
 		}
-		const duration = ((performance.now() - started) / 1000).toFixed(3);
-		// All XML text is fixed; no paths, guest output or error details are serialized.
-		const failure = failed
-			? '<failure message="Guest assertions or report collection failed; inspect test outputs"/>'
-			: "";
-		try {
-			fs.writeFileSync(
-				report,
-				'<?xml version="1.0" encoding="UTF-8"?>\n' +
-					`<testsuite name="disposable-vm" tests="1" failures="${failed ? 1 : 0}">` +
-					`<testcase name="goss-execution" time="${duration}">${failure}</testcase></testsuite>\n`,
-				{ flag: "wx" },
-			);
-		} catch (error) {
-			await io.rmRF(report);
-			if (!this.reportFiles.length) await io.rmRF(directory);
-			throw error;
-		}
-		this.report = report;
 		if (failed) throw new Error("Goss assertions failed");
 	}
 }

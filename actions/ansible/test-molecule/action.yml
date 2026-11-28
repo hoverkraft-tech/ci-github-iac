@@ -14,7 +14,6 @@
 #     molecule-scenario: tests/molecule/default
 #     ansible-requirements: requirements.txt
 #     python-version-file: .python-version
-#     report-name: Ansible integration tests
 # ```
 #
 # Supply a directory containing `molecule.yml` with
@@ -60,21 +59,15 @@
 #
 # ### Publish results
 #
-# Native task reports and a scenario status report are collected after failures.
-# Only JUnit files are published; inventory, runtime state and installed tools remain
-# private. Reports contain task results: use synthetic data and `no_log` for private values.
-#
-# Hoverkraft's report actions publish summaries, annotations and stable PR comments.
-# Grant `pull-requests: write` for comments; fork PR comments are skipped.
-# Never run untrusted tests through `pull_request_target`. Choose distinct report
-# names for separate scenarios. Reports are uploaded with a unique artifact name
-# and seven-day retention, including after parsing or commenting failures.
-# For consolidated comments, set `comment: false` and call the common `ci-reports`
-# workflow after all test jobs. Native report artifacts use the `ci-reports-` prefix
-# and the current run attempt, so earlier attempts cannot leak stale results.
+# Only native test outcomes are retained; no execution-status test is invented.
+# Runtime state, inventory, installed tools and raw logs stay private. Native
+# assertion details are public: use synthetic data and no_log for private values.
+# Call common ci-reports once after all producers, then a separate CI complete
+# gate. Producers need contents: read and actions: read, without comment permissions.
+# Never execute untrusted tests via pull_request_target.
 ---
 name: Ansible - Test Molecule
-description: Run native Molecule scenarios with native reports, PR comments and artifacts.
+description: Run molecule tests and retain validated native evidence for consolidated CI reporting.
 author: Hoverkraft
 branding:
   icon: check-circle
@@ -95,12 +88,10 @@ inputs:
   test-timeout-minutes:
     description: Native test sequence deadline, from 1 to 40 minutes. Interrupted runs allow two additional minutes for scenario cleanup.
     default: "20"
-  report-name:
-    description: Stable summary and PR comment title, distinct for each test step or matrix entry.
-    default: Molecule test results
-  comment:
-    description: Publish an individual PR comment. Set false when using the shared ci-reports workflow; summaries, annotations and artifacts remain enabled.
-    default: "true"
+outputs:
+  report-artifact-id:
+    description: Native result artifact ID, discovered automatically by ci-reports.
+    value: ${{ steps.reports.outputs.artifact-id }}
 runs:
   using: composite
   steps:
@@ -122,6 +113,13 @@ runs:
           } catch (error) {
             core.setFailed(error.message);
           }
+
+    - name: Register expected native test reports
+      id: recording
+      with:
+        definition: '{"name":"Molecule tests","reports":[{"kind":"test","pattern":"*.xml"}]}'
+        operation: prepare
+      uses: hoverkraft-tech/ci-github-common/actions/quality/record-ci-reports@c0b651dd3d5f9ce5eff49c3c675c1f5c7f2ca581 # PR #683 (unreleased)
 
     - name: Set up the controller Python
       uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -174,31 +172,12 @@ runs:
             core.setFailed(error.message);
           }
 
-    - name: Parse scenario reports
-      if: ${{ always() && steps.scenario-reports.outputs.report-files != '' }}
-      id: parse-scenario-reports
-      uses: hoverkraft-tech/ci-github-common/actions/quality/parse-ci-reports@d606f77fad305ef07dfde3db5270f5e324019c97 # 4.2.4
+    - name: Retain Molecule native evidence
+      id: reports
+      if: ${{ !cancelled() && steps.recording.outcome == 'success' }}
+      uses: $/.github/actions/retain-native-reports
       with:
-        report-name: ${{ inputs.report-name }}
-        report-paths: ${{ steps.scenario-reports.outputs.report-files }}
-        path-mapping: ${{ github.workspace }}:.
-        output-format: summary,markdown,annotations
-
-    - name: Add scenario PR comment
-      if: >-
-        ${{ always() && inputs.comment == 'true' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && steps.parse-scenario-reports.outputs.markdown != '' }}
-      uses: hoverkraft-tech/ci-github-common/actions/create-or-update-comment@d606f77fad305ef07dfde3db5270f5e324019c97 # 4.2.4
-      with:
-        title: ${{ inputs.report-name }}
-        body: ${{ steps.parse-scenario-reports.outputs.markdown }}
-        token: ${{ github.token }}
-
-    - name: Upload scenario reports
-      if: ${{ always() && steps.scenario-reports.outputs.report-files != '' }}
-      id: upload-scenario-reports
-      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-      with:
-        name: ci-reports-${{ github.run_attempt }}-${{ github.job }}-${{ steps.scenario-inputs.outputs.id }}
-        path: ${{ steps.scenario-reports.outputs.report-files }}
-        if-no-files-found: error
-        retention-days: 7
+        outcome: ${{ steps.scenario-execution.outcome == 'success' && steps.scenario-reports.outcome == 'success' && 'success' || 'failure' }}
+        files: ${{ steps.scenario-reports.outputs.report-files }}
+        report-directory: ${{ steps.recording.outputs.report-directory }}
+        recording: ${{ steps.recording.outputs.recording }}

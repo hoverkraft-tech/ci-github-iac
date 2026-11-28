@@ -1,110 +1,90 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+const { createHash } = require("node:crypto");
 
-// Hosted assertions inspect report side effects without expanding the public API.
+// Inspect the actual retained bytes through the shared download action.
 class PublishedReports {
 	constructor(github, context) {
-		this.github = github;
-		this.context = context;
+		Object.assign(this, { github, context });
 	}
-
-	async read(prefix, expectedCount) {
-		const directories = fs
-			.readdirSync(process.env.RUNNER_TEMP, { withFileTypes: true })
-			.filter((entry) => entry.isDirectory() && entry.name.startsWith(prefix))
-			.map((entry) => path.join(process.env.RUNNER_TEMP, entry.name));
-		assert.equal(directories.length, expectedCount);
-		let artifacts = [];
-		// Upload completion can precede visibility in GitHub's artifact list.
-		const deadline = Date.now() + 60_000;
-		while (true) {
-			artifacts = await this.github.paginate(
-				this.github.rest.actions.listWorkflowRunArtifacts,
-				{ ...this.context.repo, run_id: this.context.runId, per_page: 100 },
+	async read(expectedCount) {
+		const directory = process.env.EVIDENCE_DIRECTORY;
+		const manifests = fs
+			.readdirSync(directory, { recursive: true })
+			.filter((file) => path.basename(file) === "result.json");
+		assert.equal(manifests.length, expectedCount);
+		const artifacts = await this.github.paginate(
+			this.github.rest.actions.listWorkflowRunArtifacts,
+			{ ...this.context.repo, run_id: this.context.runId, per_page: 100 },
+		);
+		return manifests.map((file) => {
+			const root = path.dirname(path.join(directory, file));
+			const result = JSON.parse(
+				fs.readFileSync(path.join(root, "result.json"), "utf8"),
 			);
-			if (
-				directories.every((directory) =>
-					artifacts.some(
-						(item) =>
-							item.name.startsWith(
-								`ci-reports-${process.env.GITHUB_RUN_ATTEMPT}-`,
-							) && item.name.endsWith(`-${path.basename(directory)}`),
-					),
-				) ||
-				Date.now() >= deadline
-			)
-				break;
-			await new Promise((resolve) => setTimeout(resolve, 2_000));
-		}
-		return directories.map((directory) => {
-			assert.equal(fs.statSync(directory).mode & 0o777, 0o700);
+			assert.equal(result.version, 2);
+			assert.match(result.id, /^[a-f0-9-]{36}$/);
 			const artifact = artifacts.find(
-				(item) =>
-					item.name.startsWith(
-						`ci-reports-${process.env.GITHUB_RUN_ATTEMPT}-`,
-					) && item.name.endsWith(`-${path.basename(directory)}`),
+				(item) => item.name === `ci-report-v2-result-${result.id}`,
 			);
-			assert.ok(
-				artifact,
-				`Missing uploaded reports for ${path.basename(directory)}`,
-			);
-			assert.ok(artifact.size_in_bytes > 0);
+			assert.ok(artifact);
 			assert.equal(artifact.expired, false);
-			const files = fs
-				.readdirSync(directory)
-				.filter((name) => /\.(xml|info|json)$/.test(name))
-				.map((name) => path.join(directory, name));
-			for (const name of ["guest"]) {
-				const source = path.join(directory, name);
-				if (!fs.existsSync(source)) continue;
-				for (const relative of fs.readdirSync(source, { recursive: true })) {
-					const file = path.join(source, relative);
-					if (fs.lstatSync(file).isFile()) files.push(file);
-				}
+			const files = result.assets.map((asset) => path.join(root, asset.file));
+			for (const asset of result.assets) {
+				assert.match(asset.file, /^reports\/[^/]+\.xml$/);
+				const bytes = fs.readFileSync(path.join(root, asset.file));
+				assert.equal(
+					createHash("sha256").update(bytes).digest("hex"),
+					asset.sha256,
+				);
 			}
-			assert.ok(files.length > 0);
 			const text = files
 				.map((file) => fs.readFileSync(file, "utf8"))
 				.join("\n");
 			assert.equal(text.includes("synthetic-private-output"), false);
-			return { directory, artifact, files, text };
+			assert.ok(
+				files.length || result.errors.length,
+				"Missing native evidence must remain an error",
+			);
+			const retained = fs
+				.readdirSync(root, { recursive: true })
+				.filter((file) => fs.statSync(path.join(root, file)).isFile())
+				.sort();
+			assert.deepEqual(
+				retained,
+				["result.json", ...result.assets.map((asset) => asset.file)].sort(),
+			);
+			return { directory: root, artifact, files, text, result };
 		});
 	}
-
-	async readComments(title) {
-		const pullRequest = this.context.payload.pull_request;
-		if (
-			this.context.eventName !== "pull_request" ||
-			pullRequest.head.repo.full_name !==
-				`${this.context.repo.owner}/${this.context.repo.repo}`
-		)
-			return null;
-		const comments = await this.github.paginate(
-			this.github.rest.issues.listComments,
-			{
-				...this.context.repo,
-				issue_number: pullRequest.number,
-				per_page: 100,
-			},
+	async discardFailures() {
+		const directory = process.env.EVIDENCE_DIRECTORY;
+		const count = fs
+			.readdirSync(directory, { recursive: true })
+			.filter((file) => path.basename(file) === "result.json").length;
+		const reports = await this.read(count);
+		const artifacts = await this.github.paginate(
+			this.github.rest.actions.listWorkflowRunArtifacts,
+			{ ...this.context.repo, run_id: this.context.runId, per_page: 100 },
 		);
-		return comments
-			.filter(
-				(item) =>
-					item.user.login === "github-actions[bot]" &&
-					item.body.startsWith(`${title}\n`),
-			)
-			.map(({ id, body, updated_at }) => ({ id, body, updated_at }));
-	}
-
-	async comment(title) {
-		const comments = await this.readComments(title);
-		if (comments === null) return null;
-		assert.ok(comments.length > 0, `Missing comment: ${title}`);
-		for (const comment of comments)
-			assert.equal(comment.body.includes("synthetic-private-output"), false);
-		return comments[0].body;
+		for (const { result } of reports.filter(
+			({ result }) => result.outcome !== "success" || result.errors.length,
+		)) {
+			const names = [
+				`ci-report-v2-result-${result.id}`,
+				`ci-report-v2-registration-${result.id}`,
+			];
+			const owned = artifacts.filter((artifact) =>
+				names.includes(artifact.name),
+			);
+			assert.equal(owned.length, 2);
+			for (const artifact of owned)
+				await this.github.rest.actions.deleteArtifact({
+					...this.context.repo,
+					artifact_id: artifact.id,
+				});
+		}
 	}
 }
-
 module.exports = { PublishedReports };

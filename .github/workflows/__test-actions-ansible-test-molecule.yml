@@ -10,6 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
+      actions: read
       contents: read
     steps:
       - name: Arrange - Checkout action sources
@@ -18,18 +19,19 @@ jobs:
           persist-credentials: false
       # jscpd:ignore-end
       - name: Act - Run ansible/test-molecule unit tests
-        uses: hoverkraft-tech/ci-github-nodejs/actions/test@98d91b1cc347efc64cd5fb20bc0ebc076acad114 # 3.1.0
+        uses: hoverkraft-tech/ci-github-nodejs/actions/test@64899fdf0e6164bf96c679ed574b5c9cd13f2a99 # PR #624 (unreleased)
         with:
+          test-results: junit.xml
+          test-coverage: lcov.info
           working-directory: actions/ansible/test-molecule
           command: test:ci
-          coverage: ""
+          coverage: "true"
   local:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     permissions:
-      actions: read
+      actions: write
       contents: read
-      pull-requests: write
     strategy:
       fail-fast: false
       matrix:
@@ -52,11 +54,17 @@ jobs:
           molecule-scenario: tests/fixture/molecule/local
           ansible-requirements: tests/fixture/ansible/requirements.txt
           test-timeout-minutes: ${{ matrix.result == 'timeout' && '1' || '5' }}
-          report-name: Molecule local scenario - ${{ matrix.result }}
+      - name: Arrange - Download local native-artifacts-0 evidence
+        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@c0b651dd3d5f9ce5eff49c3c675c1f5c7f2ca581 # PR #683 (unreleased)
+        with:
+          artifact-ids: ${{ steps.scenario.outputs.report-artifact-id }}
+          path: ${{ runner.temp }}/native-artifacts-0
+        if: ${{ !cancelled() }}
       - name: Assert - Require native reports and scenario cleanup
         if: ${{ always() }}
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
+          EVIDENCE_DIRECTORY: ${{ runner.temp }}/native-artifacts-0
           MOLECULE_TEST_DIRECTORY: ${{ runner.temp }}/molecule-local
           SCENARIO_OUTCOME: ${{ steps.scenario.outcome }}
         with:
@@ -68,18 +76,18 @@ jobs:
             const expected = process.env.MOLECULE_TEST_RESULT === 'success' ? 'success' : 'failure';
             assert.equal(process.env.SCENARIO_OUTCOME, expected);
             assert.equal(fs.existsSync(process.env.MOLECULE_TEST_DIRECTORY), false);
-            const [report] = await published.read('molecule-reports-', 1);
-            assert.ok(report.files.some(file => file.endsWith('/scenario.xml')));
-            assert.equal(/<(?:failure|error)\b/.test(report.text), expected === 'failure');
+            const [report] = await published.read(1);
+            assert.ok(report.files.every(file => !file.endsWith('/scenario.xml')));
+            assert.equal(report.result.outcome, expected);
+            await published.discardFailures();
   vm:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     # Keep fixture setup visible in each action's dedicated workflow.
     # jscpd:ignore-start
     permissions:
-      actions: read
+      actions: write
       contents: read
-      pull-requests: write
     steps:
       - name: Arrange - Checkout fixture
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -118,12 +126,18 @@ jobs:
         with:
           molecule-scenario: tests/fixture/molecule/smoke
           ansible-requirements: tests/fixture/ansible/requirements.txt
-          report-name: Molecule - success
 
+      - name: Arrange - Download vm native-artifacts-1 evidence
+        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@c0b651dd3d5f9ce5eff49c3c675c1f5c7f2ca581 # PR #683 (unreleased)
+        with:
+          artifact-ids: ${{ steps.molecule-success.outputs.report-artifact-id }}
+          path: ${{ runner.temp }}/native-artifacts-1
+        if: ${{ !cancelled() }}
       - name: Assert - Check successful Molecule execution
         if: ${{ !cancelled() && steps.vm.outcome == 'success' }}
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
+          EVIDENCE_DIRECTORY: ${{ runner.temp }}/native-artifacts-1
           SUCCESS: ${{ steps.molecule-success.outcome }}
         with:
           script: |
@@ -131,7 +145,7 @@ jobs:
             const { PublishedReports } = require('./tests/helpers/published-reports.cjs');
             const published = new PublishedReports(github, context);
             assert.equal(process.env.SUCCESS, 'success');
-            await published.read('molecule-reports-', 1);
+            await published.read(1);
 
       - name: Act - Test Molecule assertion-failure
         id: molecule-assertion-failure
@@ -144,12 +158,18 @@ jobs:
         with:
           molecule-scenario: tests/fixture/molecule/smoke
           ansible-requirements: tests/fixture/ansible/requirements.txt
-          report-name: Molecule - assertion-failure
 
+      - name: Arrange - Download vm native-artifacts-2 evidence
+        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@c0b651dd3d5f9ce5eff49c3c675c1f5c7f2ca581 # PR #683 (unreleased)
+        with:
+          artifact-ids: ${{ steps.molecule-success.outputs.report-artifact-id }},${{ steps.molecule-assertion-failure.outputs.report-artifact-id }}
+          path: ${{ runner.temp }}/native-artifacts-2
+        if: ${{ !cancelled() }}
       - name: Assert - Check Molecule assertion failure and reports
         if: ${{ !cancelled() && steps.vm.outcome == 'success' }}
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
+          EVIDENCE_DIRECTORY: ${{ runner.temp }}/native-artifacts-2
           ASSERTION_FAILURE: ${{ steps.molecule-assertion-failure.outcome }}
         with:
           script: |
@@ -157,7 +177,7 @@ jobs:
             const { PublishedReports } = require('./tests/helpers/published-reports.cjs');
             const published = new PublishedReports(github, context);
             assert.equal(process.env.ASSERTION_FAILURE, 'failure');
-            await published.read('molecule-reports-', 2);
+            await published.read(2);
 
       - name: Act - Test Molecule idempotence-failure
         id: molecule-idempotence-failure
@@ -170,12 +190,18 @@ jobs:
         with:
           molecule-scenario: tests/fixture/molecule/smoke
           ansible-requirements: tests/fixture/ansible/requirements.txt
-          report-name: Molecule - idempotence-failure
 
+      - name: Arrange - Download vm native-artifacts-3 evidence
+        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@c0b651dd3d5f9ce5eff49c3c675c1f5c7f2ca581 # PR #683 (unreleased)
+        with:
+          artifact-ids: ${{ steps.molecule-success.outputs.report-artifact-id }},${{ steps.molecule-assertion-failure.outputs.report-artifact-id }},${{ steps.molecule-idempotence-failure.outputs.report-artifact-id }}
+          path: ${{ runner.temp }}/native-artifacts-3
+        if: ${{ !cancelled() }}
       - name: Assert - Check Molecule idempotence failure and reports
         if: ${{ !cancelled() && steps.vm.outcome == 'success' }}
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
+          EVIDENCE_DIRECTORY: ${{ runner.temp }}/native-artifacts-3
           IDEMPOTENCE_FAILURE: ${{ steps.molecule-idempotence-failure.outcome }}
         with:
           script: |
@@ -183,8 +209,8 @@ jobs:
             const { PublishedReports } = require('./tests/helpers/published-reports.cjs');
             const published = new PublishedReports(github, context);
             assert.equal(process.env.IDEMPOTENCE_FAILURE, 'failure');
-            await published.read('molecule-reports-', 3);
-
+            await published.read(3);
+            await published.discardFailures();
       # Fixture teardown is intentionally repeated; action assertions remain above.
       # jscpd:ignore-start
       - name: Cleanup - Destroy direct QEMU guest

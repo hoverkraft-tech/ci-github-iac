@@ -10,6 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
+      actions: read
       contents: read
     steps:
       - name: Arrange - Checkout action sources
@@ -18,18 +19,19 @@ jobs:
           persist-credentials: false
       # jscpd:ignore-end
       - name: Act - Run ansible/test unit tests
-        uses: hoverkraft-tech/ci-github-nodejs/actions/test@98d91b1cc347efc64cd5fb20bc0ebc076acad114 # 3.1.0
+        uses: hoverkraft-tech/ci-github-nodejs/actions/test@64899fdf0e6164bf96c679ed574b5c9cd13f2a99 # PR #624 (unreleased)
         with:
+          test-results: junit.xml
+          test-coverage: lcov.info
           working-directory: actions/ansible/test
           command: test:ci
-          coverage: ""
+          coverage: "true"
   scenarios:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
-      actions: read
+      actions: write
       contents: read
-      pull-requests: write
     strategy:
       fail-fast: false
       matrix:
@@ -70,10 +72,16 @@ jobs:
           collection: ${{ matrix.mode == 'sanity' && 'tests/fixture/ansible/ansible_collections/example/smoke' || '' }}
           target-python-version: ${{ matrix.mode == 'sanity' && steps.fixture.outputs.python-version || '' }}
           sanity-image: ${{ matrix.sanity-image || '' }}
-          report-name: Ansible tests - ${{ matrix.mode }} - ${{ matrix.result }}
+      - name: Arrange - Download scenarios native-artifacts-0 evidence
+        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@c0b651dd3d5f9ce5eff49c3c675c1f5c7f2ca581 # PR #683 (unreleased)
+        with:
+          artifact-ids: ${{ steps.test.outputs.report-artifact-id }}
+          path: ${{ runner.temp }}/native-artifacts-0
+        if: ${{ !cancelled() }}
       - name: Assert - Verify check outcomes and native reports
         if: ${{ always() }}
         env:
+          EVIDENCE_DIRECTORY: ${{ runner.temp }}/native-artifacts-0
           EXPECTED: ${{ matrix.result }}
           OUTCOME: ${{ steps.test.outcome }}
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
@@ -83,6 +91,7 @@ jobs:
             const { PublishedReports } = require('./tests/helpers/published-reports.cjs');
             const published = new PublishedReports(github, context);
             assert.equal(process.env.OUTCOME, process.env.EXPECTED);
-            const [report] = await published.read('ansible-reports-', 1);
+            const [report] = await published.read(1);
             assert.ok(report.files.every(file => file.endsWith('.xml')));
             assert.equal(/<(?:failure|error)\b/.test(report.text), process.env.EXPECTED === 'failure');
+            await published.discardFailures();

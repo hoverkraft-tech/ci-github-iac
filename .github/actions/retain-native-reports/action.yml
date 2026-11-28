@@ -1,0 +1,40 @@
+name: Retain native IaC reports
+description: Stage only bounded native XML files and finalize the common report contract.
+inputs:
+  files:
+    description: Newline-separated native report paths selected by the producer.
+    required: true
+  report-directory:
+    description: Fresh destination allocated by common recording.
+    required: true
+  recording:
+    description: Prepared common recording handle.
+    required: true
+  outcome:
+    description: Producer execution outcome.
+    required: true
+outputs:
+  artifact-id:
+    description: Retained native result artifact.
+    value: ${{ steps.reports.outputs.artifact-id }}
+runs:
+  using: composite
+  steps:
+    - id: stage
+      uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        NATIVE_REPORTS: ${{ inputs.files }}
+        REPORT_DIRECTORY: ${{ inputs.report-directory }}
+      with:
+        script: |
+          const path = require('node:path');
+          const { stageNativeReports } = require(path.resolve(process.env.ACTION_PATH, '../../../actions/_internal/native-reports.cjs'));
+          stageNativeReports(process.env.NATIVE_REPORTS.split(/\r?\n/).filter(Boolean), process.env.REPORT_DIRECTORY);
+    - id: reports
+      if: ${{ !cancelled() }}
+      uses: hoverkraft-tech/ci-github-common/actions/quality/record-ci-reports@c0b651dd3d5f9ce5eff49c3c675c1f5c7f2ca581 # PR #683 (unreleased)
+      with:
+        operation: finalize
+        recording: ${{ inputs.recording }}
+        outcome: ${{ inputs.outcome == 'success' && steps.stage.outcome == 'success' && 'success' || 'failure' }}

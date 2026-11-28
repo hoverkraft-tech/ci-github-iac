@@ -19,13 +19,15 @@
 # incomplete reports and cleanup errors remain failures. Use synthetic fixtures;
 # test names and filenames are public report metadata.
 #
-# Reports are parsed as summaries and annotations and retained for seven days,
-# including after test failures. Set `comment: false` with the common `ci-reports`
-# workflow to consolidate results. Individual comments require `pull-requests: write`
-# and are skipped for fork PRs. Never execute untrusted tests via pull_request_target.
+# Only native test outcomes are retained; no execution-status test is invented.
+# Runtime state, inventory, installed tools and raw logs stay private. Native
+# assertion details are public: use synthetic data and no_log for private values.
+# Call common ci-reports once after all producers, then a separate CI complete
+# gate. Producers need contents: read and actions: read, without comment permissions.
+# Never execute untrusted tests via pull_request_target.
 ---
 name: OpenTofu - Test
-description: Run native OpenTofu tests with the official runtime, summaries, JUnit artifacts and optional PR comments.
+description: Run opentofu tests and retain validated native evidence for consolidated CI reporting.
 author: Hoverkraft
 branding:
   icon: check-circle
@@ -37,12 +39,10 @@ inputs:
   tofu-version-file:
     description: Checkout-relative file containing an exact stable OpenTofu version maintained by the consumer.
     required: true
-  report-name:
-    description: Stable report title, distinct for each test step or matrix entry.
-    default: OpenTofu test results
-  comment:
-    description: Publish an individual PR comment. Set false when using the shared ci-reports workflow.
-    default: "true"
+outputs:
+  report-artifact-id:
+    description: Native result artifact ID, discovered automatically by ci-reports.
+    value: ${{ steps.reports.outputs.artifact-id }}
 runs:
   using: composite
   steps:
@@ -70,10 +70,18 @@ runs:
             if (!directory && !/^\d+\.\d+\.\d+$/.test(fs.readFileSync(resolved, 'utf8').trim()))
               throw new Error('Pin one stable OpenTofu release in tofu-version-file');
             core.setOutput(name, resolved);
+            if (directory) core.setOutput('project', path.relative(root, resolved) || '.');
           }
           const reports = fs.mkdtempSync(path.join(process.env.RUNNER_TEMP, 'opentofu-test-'));
           core.setOutput('directory', reports);
           core.setOutput('id', path.basename(reports));
+
+    - name: Register expected native test reports
+      id: recording
+      with:
+        definition: ${{ format('{{"name":"OpenTofu tests","project":{0},"reports":[{{"kind":"test","pattern":"*.xml"}}]}}', toJSON(steps.inputs.outputs.project)) }}
+        operation: prepare
+      uses: hoverkraft-tech/ci-github-common/actions/quality/record-ci-reports@c0b651dd3d5f9ce5eff49c3c675c1f5c7f2ca581 # PR #683 (unreleased)
 
     - name: Install the pinned OpenTofu runtime
       uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
@@ -82,7 +90,7 @@ runs:
         tofu_wrapper: false
 
     - name: Run native OpenTofu tests
-      id: test
+      id: opentofu-tests
       uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
       env:
         ACTION_PATH: ${{ github.action_path }}
@@ -95,32 +103,12 @@ runs:
           const { OpenTofuTests } = require(`${process.env.ACTION_PATH}/opentofu.cjs`);
           await new OpenTofuTests(core, exec).run(process.env.MODULE_PATH, process.env.REPORT_DIRECTORY);
 
-    - name: Parse OpenTofu reports
-      id: parse
-      if: ${{ !cancelled() && steps.test.outputs.report != '' }}
-      uses: hoverkraft-tech/ci-github-common/actions/quality/parse-ci-reports@d606f77fad305ef07dfde3db5270f5e324019c97 # 4.2.4
+    - name: Retain OpenTofu native evidence
+      id: reports
+      if: ${{ !cancelled() && steps.recording.outcome == 'success' }}
+      uses: $/.github/actions/retain-native-reports
       with:
-        report-name: ${{ inputs.report-name }}
-        report-paths: ${{ steps.test.outputs.report }}
-        output-format: summary,markdown,annotations
-
-    # Standard standalone-action comment publication shared by test actions.
-    # jscpd:ignore-start
-    - name: Add OpenTofu PR comment
-      if: >-
-        ${{ !cancelled() && inputs.comment == 'true' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && steps.parse.outputs.markdown != '' }}
-      uses: hoverkraft-tech/ci-github-common/actions/create-or-update-comment@d606f77fad305ef07dfde3db5270f5e324019c97 # 4.2.4
-      with:
-        title: ${{ inputs.report-name }}
-        body: ${{ steps.parse.outputs.markdown }}
-        token: ${{ github.token }}
-    # jscpd:ignore-end
-
-    - name: Upload OpenTofu reports
-      if: ${{ !cancelled() && steps.test.outputs.report != '' }}
-      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-      with:
-        name: ci-reports-${{ github.run_attempt }}-${{ github.job }}-${{ steps.inputs.outputs.id }}
-        path: ${{ steps.test.outputs.report }}
-        if-no-files-found: error
-        retention-days: 7
+        outcome: ${{ steps.opentofu-tests.outcome == 'success' && 'success' || 'failure' }}
+        files: ${{ steps.opentofu-tests.outputs.report }}
+        report-directory: ${{ steps.recording.outputs.report-directory }}
+        recording: ${{ steps.recording.outputs.recording }}
