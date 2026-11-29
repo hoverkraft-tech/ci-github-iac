@@ -119,7 +119,7 @@ runs:
       with:
         definition: '{"name":"Molecule tests","reports":[{"kind":"test","pattern":"*.xml"}]}'
         operation: prepare
-      uses: hoverkraft-tech/ci-github-common/actions/quality/record-ci-reports@a0bdfab27afed208f3c105e4b543818b8388b80b # PR #683 (unreleased)
+      uses: hoverkraft-tech/ci-github-common/actions/quality/record-ci-reports@4043eb6a440b21812c3d92d78bd6d019713326b2 # PR #683 (unreleased)
 
     - name: Set up the controller Python
       uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0

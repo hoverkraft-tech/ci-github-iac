@@ -78,7 +78,7 @@ jobs:
           goss-vars: tests/fixture/goss/vars.json
           test-timeout-minutes: 1
       - name: Arrange - Download guest native-artifacts-0 evidence
-        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@a0bdfab27afed208f3c105e4b543818b8388b80b # PR #683 (unreleased)
+        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@4043eb6a440b21812c3d92d78bd6d019713326b2 # PR #683 (unreleased)
         with:
           artifact-ids: ${{ steps.valid.outputs.report-artifact-id }}
           path: ${{ runner.temp }}/native-artifacts-0
@@ -128,7 +128,7 @@ jobs:
           goss-vars: tests/fixture/goss/vars.json
           test-timeout-minutes: 1
       - name: Arrange - Download guest native-artifacts-1 evidence
-        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@a0bdfab27afed208f3c105e4b543818b8388b80b # PR #683 (unreleased)
+        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@4043eb6a440b21812c3d92d78bd6d019713326b2 # PR #683 (unreleased)
         with:
           artifact-ids: ${{ steps.valid.outputs.report-artifact-id }},${{ steps.invalid.outputs.report-artifact-id }},${{ steps.empty.outputs.report-artifact-id }},${{ steps.timeout.outputs.report-artifact-id }}
           path: ${{ runner.temp }}/native-artifacts-1
@@ -156,7 +156,7 @@ jobs:
             core.setOutput('negative-fixtures', await published.negativeFixtures());
       - name: Cleanup - Discard vm-test guest negative results
         if: steps.verify-vm-test-guest.outputs.negative-fixtures != ''
-        uses: hoverkraft-tech/ci-github-common/.github/actions/discard-report-fixtures@a0bdfab27afed208f3c105e4b543818b8388b80b # PR #683 (unreleased)
+        uses: hoverkraft-tech/ci-github-common/.github/actions/discard-report-fixtures@4043eb6a440b21812c3d92d78bd6d019713326b2 # PR #683 (unreleased)
         with:
           artifact-ids: ${{ steps.verify-vm-test-guest.outputs.negative-fixtures }}
       - name: Cleanup - Destroy VM
