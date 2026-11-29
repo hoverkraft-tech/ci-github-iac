@@ -157,7 +157,8 @@ gh workflow run __release.yml --ref main
 ```
 
 The release job authenticates with `CI_BOT_APP_CLIENT_ID` and
-`CI_BOT_APP_PRIVATE_KEY`; `OPENAI_API_KEY` supplies release-summary generation.
+`CI_BOT_APP_PRIVATE_KEY`; `CHANGELOG_SUMMARY` supplies the JSON provider
+configuration for release-summary generation.
 These values can be provided through organization variables and secrets. The app needs repository
 contents write and pull request read permissions for publication. Its token allows
 the resulting tag push to trigger main CI.
