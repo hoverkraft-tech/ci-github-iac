@@ -171,7 +171,7 @@ configuration private. `vm/test` uses it internally to open fresh guest logins.
 ## Usage
 
 ```yaml
-- uses: hoverkraft-tech/ci-github-iac/actions/vm/create@ea900e96c5330ad3da233ae05601fa4800eebeb4 # 1.3.2
+- uses: hoverkraft-tech/ci-github-iac/actions/vm/create@c4a1af55d8d3ac9e10e424c3b81c5aac63a8144f
   with:
     # Creation backend, lima (default) or qemu. Testing and cleanup use the returned vm reference without another backend choice.
     # Default: `lima`
