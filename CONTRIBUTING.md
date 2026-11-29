@@ -112,6 +112,9 @@ in consumer workflows.
 
 `__shared-ci.yml` runs the dedicated workflows:
 
+`__test-actions-retain-native-reports.yml` verifies the shared retention action
+through its entrypoint and checks the actual retained native artifact.
+
 | Workflow in `.github/workflows/`           | Action                  | Coverage                                                                            |
 | ------------------------------------------ | ----------------------- | ----------------------------------------------------------------------------------- |
 | `__test-actions-ansible-test.yml`          | `ansible/test`          | Playbook and collection sanity success/failure, native reports                      |
@@ -304,7 +307,8 @@ job uses common `check-jobs`, requiring every producer and reporting to succeed.
 Native test failures can be reported successfully while the gate remains red.
 No report-plan output or coverage inventory is forwarded between callers.
 
-The safety-only helper in `actions/_internal/native-reports.cjs` stages regular
+The `actions/retain-native-reports` action uses the safety-only helper in
+`actions/_internal/native-reports.cjs` to stage regular
 XML files into fresh recorder storage. It never retains environment directories,
 VM state, secrets or raw command logs. Each action keeps resource cleanup in its
 existing lifecycle, including after execution and reporting failures.

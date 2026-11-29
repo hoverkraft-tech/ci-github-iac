@@ -81,7 +81,7 @@ runs:
       with:
         definition: ${{ format('{{"name":"OpenTofu tests","project":{0},"reports":[{{"kind":"test","pattern":"*.xml"}}]}}', toJSON(steps.inputs.outputs.project)) }}
         operation: prepare
-      uses: hoverkraft-tech/ci-github-common/actions/quality/record-ci-reports@c8399518df2fa64a6e163169a747765b9271e6c8 # PR #683 (unreleased)
+      uses: hoverkraft-tech/ci-github-common/actions/quality/record-ci-reports@0ac3dea66244dd619d6c80643958d60b886c4c02 # PR #683 (unreleased)
 
     - name: Install the pinned OpenTofu runtime
       uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
@@ -106,7 +106,7 @@ runs:
     - name: Retain OpenTofu native evidence
       id: reports
       if: ${{ !cancelled() && steps.recording.outcome == 'success' }}
-      uses: $/.github/actions/retain-native-reports
+      uses: $/actions/retain-native-reports
       with:
         outcome: ${{ steps.opentofu-tests.outcome == 'success' && 'success' || 'failure' }}
         files: ${{ steps.opentofu-tests.outputs.report }}

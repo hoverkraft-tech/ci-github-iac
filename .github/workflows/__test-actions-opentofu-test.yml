@@ -59,7 +59,7 @@ jobs:
           working-directory: tests/fixture/opentofu
           tofu-version-file: tests/fixture/opentofu/.opentofu-version
       - name: Arrange - Download scenarios native-artifacts-0 evidence
-        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@c8399518df2fa64a6e163169a747765b9271e6c8 # PR #683 (unreleased)
+        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@0ac3dea66244dd619d6c80643958d60b886c4c02 # PR #683 (unreleased)
         with:
           artifact-ids: ${{ steps.opentofu-tests.outputs.report-artifact-id }}
           path: ${{ runner.temp }}/native-artifacts-0
@@ -90,6 +90,6 @@ jobs:
             core.setOutput('negative-fixtures', await published.negativeFixtures());
       - name: Cleanup - Discard opentofu-test scenarios negative results
         if: steps.verify-opentofu-test-scenarios.outputs.negative-fixtures != ''
-        uses: hoverkraft-tech/ci-github-common/.github/actions/discard-report-fixtures@c8399518df2fa64a6e163169a747765b9271e6c8 # PR #683 (unreleased)
+        uses: hoverkraft-tech/ci-github-common/actions/quality/discard-report-fixtures@0ac3dea66244dd619d6c80643958d60b886c4c02 # PR #683 (unreleased)
         with:
           artifact-ids: ${{ steps.verify-opentofu-test-scenarios.outputs.negative-fixtures }}

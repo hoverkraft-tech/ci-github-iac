@@ -119,7 +119,7 @@ runs:
       with:
         definition: '{"name":"Molecule tests","reports":[{"kind":"test","pattern":"*.xml"}]}'
         operation: prepare
-      uses: hoverkraft-tech/ci-github-common/actions/quality/record-ci-reports@c8399518df2fa64a6e163169a747765b9271e6c8 # PR #683 (unreleased)
+      uses: hoverkraft-tech/ci-github-common/actions/quality/record-ci-reports@0ac3dea66244dd619d6c80643958d60b886c4c02 # PR #683 (unreleased)
 
     - name: Set up the controller Python
       uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -175,7 +175,7 @@ runs:
     - name: Retain Molecule native evidence
       id: reports
       if: ${{ !cancelled() && steps.recording.outcome == 'success' }}
-      uses: $/.github/actions/retain-native-reports
+      uses: $/actions/retain-native-reports
       with:
         outcome: ${{ steps.scenario-execution.outcome == 'success' && steps.scenario-reports.outcome == 'success' && 'success' || 'failure' }}
         files: ${{ steps.scenario-reports.outputs.report-files }}

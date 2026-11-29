@@ -61,6 +61,12 @@ and publish GitHub summaries, annotations, PR comments and artifacts.
 Verify guest deletion before removing its private runtime and SSH keys. Failed
 cleanup remains visible and preserves the runtime for a retry.
 
+### Reporting
+
+The [native report retention action](actions/retain-native-reports/README.md)
+stages validated report files for the common reporting workflow. IaC test actions
+invoke it as part of their normal execution.
+
 ## Getting started
 
 For Ansible, check out your repository on a Linux runner. Pass its pinned

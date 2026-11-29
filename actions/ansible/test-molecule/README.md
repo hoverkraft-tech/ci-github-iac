@@ -98,7 +98,7 @@ Never execute untrusted tests via pull_request_target.
 ## Usage
 
 ```yaml
-- uses: hoverkraft-tech/ci-github-iac/actions/ansible/test-molecule@c931a508d00f4c76d8e9395dafc9ef11d26123d6 # refactor/unified-ci-reporting
+- uses: hoverkraft-tech/ci-github-iac/actions/ansible/test-molecule@ea900e96c5330ad3da233ae05601fa4800eebeb4 # 1.3.2
   with:
     # Checkout-relative directory containing molecule.yml. The scenario defines its inventory, playbooks and test sequence.
     # This input is required.

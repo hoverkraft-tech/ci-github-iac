@@ -8,7 +8,7 @@ permissions: {}
 
 jobs:
   linter:
-    uses: hoverkraft-tech/ci-github-common/.github/workflows/linter.yml@c8399518df2fa64a6e163169a747765b9271e6c8 # PR #683 (unreleased)
+    uses: hoverkraft-tech/ci-github-common/.github/workflows/linter.yml@0ac3dea66244dd619d6c80643958d60b886c4c02 # PR #683 (unreleased)
     with:
       linter-env: |
         FILTER_REGEX_EXCLUDE=/(\.cache|\.reports)/
@@ -51,6 +51,12 @@ jobs:
       contents: read
     uses: $/.github/workflows/__test-actions-opentofu-test.yml
 
+  test-retain-native-reports:
+    permissions:
+      actions: read
+      contents: read
+    uses: $/.github/workflows/__test-actions-retain-native-reports.yml
+
   reports:
     if: always()
     needs:
@@ -61,7 +67,8 @@ jobs:
       - test-ansible
       - test-molecule
       - test-opentofu
-    uses: hoverkraft-tech/ci-github-common/.github/workflows/ci-reports.yml@c8399518df2fa64a6e163169a747765b9271e6c8 # PR #683 (unreleased)
+      - test-retain-native-reports
+    uses: hoverkraft-tech/ci-github-common/.github/workflows/ci-reports.yml@0ac3dea66244dd619d6c80643958d60b886c4c02 # PR #683 (unreleased)
     permissions:
       actions: read
       contents: read
@@ -84,12 +91,13 @@ jobs:
         test-ansible,
         test-molecule,
         test-opentofu,
+        test-retain-native-reports,
         reports,
       ]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}
     steps:
-      - uses: hoverkraft-tech/ci-github-common/actions/check-jobs@c8399518df2fa64a6e163169a747765b9271e6c8 # PR #683 (unreleased)
+      - uses: hoverkraft-tech/ci-github-common/actions/check-jobs@0ac3dea66244dd619d6c80643958d60b886c4c02 # PR #683 (unreleased)
         with:
           job-results: ${{ toJSON(needs) }}

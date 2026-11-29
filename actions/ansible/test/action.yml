@@ -115,7 +115,7 @@ runs:
       with:
         definition: '{"name":"Ansible tests","reports":[{"kind":"test","pattern":"*.xml"}]}'
         operation: prepare
-      uses: hoverkraft-tech/ci-github-common/actions/quality/record-ci-reports@c8399518df2fa64a6e163169a747765b9271e6c8 # PR #683 (unreleased)
+      uses: hoverkraft-tech/ci-github-common/actions/quality/record-ci-reports@0ac3dea66244dd619d6c80643958d60b886c4c02 # PR #683 (unreleased)
 
     - name: Set up the controller Python
       if: steps.inputs.outputs.mode == 'playbook'
@@ -185,7 +185,7 @@ runs:
     - name: Retain Ansible native evidence
       id: reports
       if: ${{ !cancelled() && steps.recording.outcome == 'success' }}
-      uses: $/.github/actions/retain-native-reports
+      uses: $/actions/retain-native-reports
       with:
         outcome: ${{ (steps.inputs.outputs.mode == 'playbook' && steps.playbook.outcome == 'success' || steps.inputs.outputs.mode == 'sanity' && steps.sanity.outcome == 'success') && steps.collect.outcome == 'success' && 'success' || 'failure' }}
         files: ${{ steps.collect.outputs.report-files }}

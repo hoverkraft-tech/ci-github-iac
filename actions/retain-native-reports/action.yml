@@ -1,5 +1,11 @@
+# IaC producers use this action to stage native XML in fresh recording storage.
+# The common reporting workflow owns consolidated publication.
 name: Retain native IaC reports
 description: Stage only bounded native XML files and finalize the common report contract.
+author: Hoverkraft
+branding:
+  icon: file-text
+  color: blue
 inputs:
   files:
     description: Newline-separated native report paths selected by the producer.
@@ -29,11 +35,11 @@ runs:
       with:
         script: |
           const path = require('node:path');
-          const { stageNativeReports } = require(path.resolve(process.env.ACTION_PATH, '../../../actions/_internal/native-reports.cjs'));
+          const { stageNativeReports } = require(path.resolve(process.env.ACTION_PATH, '../_internal/native-reports.cjs'));
           stageNativeReports(process.env.NATIVE_REPORTS.split(/\r?\n/).filter(Boolean), process.env.REPORT_DIRECTORY);
     - id: reports
       if: ${{ !cancelled() }}
-      uses: hoverkraft-tech/ci-github-common/actions/quality/record-ci-reports@c8399518df2fa64a6e163169a747765b9271e6c8 # PR #683 (unreleased)
+      uses: hoverkraft-tech/ci-github-common/actions/quality/record-ci-reports@0ac3dea66244dd619d6c80643958d60b886c4c02 # PR #683 (unreleased)
       with:
         operation: finalize
         recording: ${{ inputs.recording }}
