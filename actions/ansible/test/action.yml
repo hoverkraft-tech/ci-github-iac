@@ -115,7 +115,7 @@ runs:
       with:
         definition: '{"name":"Ansible tests","reports":[{"kind":"test","pattern":"*.xml"}]}'
         operation: prepare
-      uses: hoverkraft-tech/ci-github-common/actions/quality/record-ci-reports@2a3dd6d8dd3627bd074c5dfe3228500be6b08892 # PR #683 (unreleased)
+      uses: hoverkraft-tech/ci-github-common/actions/quality/record-ci-reports@c8399518df2fa64a6e163169a747765b9271e6c8 # PR #683 (unreleased)
 
     - name: Set up the controller Python
       if: steps.inputs.outputs.mode == 'playbook'

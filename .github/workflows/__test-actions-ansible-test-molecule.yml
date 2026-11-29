@@ -55,7 +55,7 @@ jobs:
           ansible-requirements: tests/fixture/ansible/requirements.txt
           test-timeout-minutes: ${{ matrix.result == 'timeout' && '1' || '5' }}
       - name: Arrange - Download local native-artifacts-0 evidence
-        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@2a3dd6d8dd3627bd074c5dfe3228500be6b08892 # PR #683 (unreleased)
+        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@c8399518df2fa64a6e163169a747765b9271e6c8 # PR #683 (unreleased)
         with:
           artifact-ids: ${{ steps.scenario.outputs.report-artifact-id }}
           path: ${{ runner.temp }}/native-artifacts-0
@@ -83,7 +83,7 @@ jobs:
             core.setOutput('negative-fixtures', await published.negativeFixtures());
       - name: Cleanup - Discard ansible-test-molecule local negative results
         if: steps.verify-ansible-test-molecule-local.outputs.negative-fixtures != ''
-        uses: hoverkraft-tech/ci-github-common/.github/actions/discard-report-fixtures@2a3dd6d8dd3627bd074c5dfe3228500be6b08892 # PR #683 (unreleased)
+        uses: hoverkraft-tech/ci-github-common/.github/actions/discard-report-fixtures@c8399518df2fa64a6e163169a747765b9271e6c8 # PR #683 (unreleased)
         with:
           artifact-ids: ${{ steps.verify-ansible-test-molecule-local.outputs.negative-fixtures }}
   vm:
@@ -134,7 +134,7 @@ jobs:
           ansible-requirements: tests/fixture/ansible/requirements.txt
 
       - name: Arrange - Download vm native-artifacts-1 evidence
-        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@2a3dd6d8dd3627bd074c5dfe3228500be6b08892 # PR #683 (unreleased)
+        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@c8399518df2fa64a6e163169a747765b9271e6c8 # PR #683 (unreleased)
         with:
           artifact-ids: ${{ steps.molecule-success.outputs.report-artifact-id }}
           path: ${{ runner.temp }}/native-artifacts-1
@@ -166,7 +166,7 @@ jobs:
           ansible-requirements: tests/fixture/ansible/requirements.txt
 
       - name: Arrange - Download vm native-artifacts-2 evidence
-        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@2a3dd6d8dd3627bd074c5dfe3228500be6b08892 # PR #683 (unreleased)
+        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@c8399518df2fa64a6e163169a747765b9271e6c8 # PR #683 (unreleased)
         with:
           artifact-ids: ${{ steps.molecule-success.outputs.report-artifact-id }},${{ steps.molecule-assertion-failure.outputs.report-artifact-id }}
           path: ${{ runner.temp }}/native-artifacts-2
@@ -198,7 +198,7 @@ jobs:
           ansible-requirements: tests/fixture/ansible/requirements.txt
 
       - name: Arrange - Download vm native-artifacts-3 evidence
-        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@2a3dd6d8dd3627bd074c5dfe3228500be6b08892 # PR #683 (unreleased)
+        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@c8399518df2fa64a6e163169a747765b9271e6c8 # PR #683 (unreleased)
         with:
           artifact-ids: ${{ steps.molecule-success.outputs.report-artifact-id }},${{ steps.molecule-assertion-failure.outputs.report-artifact-id }},${{ steps.molecule-idempotence-failure.outputs.report-artifact-id }}
           path: ${{ runner.temp }}/native-artifacts-3
@@ -220,7 +220,7 @@ jobs:
             core.setOutput('negative-fixtures', await published.negativeFixtures());
       - name: Cleanup - Discard ansible-test-molecule vm negative results
         if: steps.verify-ansible-test-molecule-vm.outputs.negative-fixtures != ''
-        uses: hoverkraft-tech/ci-github-common/.github/actions/discard-report-fixtures@2a3dd6d8dd3627bd074c5dfe3228500be6b08892 # PR #683 (unreleased)
+        uses: hoverkraft-tech/ci-github-common/.github/actions/discard-report-fixtures@c8399518df2fa64a6e163169a747765b9271e6c8 # PR #683 (unreleased)
         with:
           artifact-ids: ${{ steps.verify-ansible-test-molecule-vm.outputs.negative-fixtures }}
       # Fixture teardown is intentionally repeated; action assertions remain above.
