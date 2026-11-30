@@ -38,7 +38,7 @@ runs:
           stageNativeReports(process.env.NATIVE_REPORTS.split(/\r?\n/).filter(Boolean), directory);
     - id: reports
       if: ${{ !cancelled() }}
-      uses: hoverkraft-tech/ci-github-common/actions/quality/prepare-ci-reports@2654703ceb0e0e04f240e8582f4b810bd1738f8d # PR #683 (unreleased)
+      uses: hoverkraft-tech/ci-github-common/actions/quality/prepare-ci-reports@ae467050dbd6e92f8072b2dc9e898bc78d093e7d # PR #683 (unreleased)
       with:
         definition: ${{ inputs.definition }}
         directory: ${{ steps.stage.outputs.directory }}
