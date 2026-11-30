@@ -56,7 +56,7 @@ and are skipped for fork PRs. Never execute untrusted tests via pull_request_tar
 ## Usage
 
 ```yaml
-- uses: hoverkraft-tech/ci-github-iac/actions/opentofu/test@ea900e96c5330ad3da233ae05601fa4800eebeb4 # 1.3.2
+- uses: hoverkraft-tech/ci-github-iac/actions/opentofu/test@c14449430959a7a0cb4846b9abd94b81ea228c5e # 1.3.3
   with:
     # Checkout-relative module directory containing native OpenTofu tests.
     # This input is required.
