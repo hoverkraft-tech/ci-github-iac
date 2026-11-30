@@ -1,0 +1,14 @@
+{
+	"name": "retain-native-reports-tests",
+	"version": "0.0.0",
+	"private": true,
+	"description": "Native report preservation and staging validation",
+	"license": "MIT",
+	"engines": {
+		"node": ">=24.8.0"
+	},
+	"scripts": {
+		"test": "node --test",
+		"test:ci": "node --test-coverage-exclude='**/tests/**' --test-coverage-include='*.cjs' --test-reporter=junit --test-reporter-destination=\"$CI_REPORTS_DIR/junit.xml\" $(test \"$CI_TEST_COVERAGE\" = true && printf %s --experimental-test-coverage) --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=\"$CI_REPORTS_DIR/lcov.info\" --test"
+	}
+}

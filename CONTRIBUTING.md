@@ -58,7 +58,7 @@ checksum aligned with `tests/fixture/lima.yml`.
 The Lima version is maintained in `actions/vm/create/action.yml`.
 Keep the token scoped to this repository and the repository configuration in
 `.github/renovate.json`. Dependabot owns Actions, Dockerfile, Python and action
-test-package updates. Its npm directory glob `/actions/*/*` matches the action
+test-package updates. Its npm directory globs `/actions/*` and `/actions/*/*` match the action
 package layout used by `make test`;
 Renovate owns Lima, Goss, the documentation image and the action `.node-version`
 files, grouping Node.js runtime updates in one pull request.
@@ -307,14 +307,14 @@ job uses common `check-jobs`, requiring every producer and reporting to succeed.
 Native test failures can be reported successfully while the gate remains red.
 No report-plan output or coverage inventory is forwarded between callers.
 
-The `actions/retain-native-reports` action uses the safety-only helper in
-`actions/_internal/native-reports.cjs` to stage regular
+The `actions/retain-native-reports` action owns `native-reports.cjs` and its
+validation tests. It stages only regular
 XML files into fresh recorder storage. It never retains environment directories,
 VM state, secrets or raw command logs. Each action keeps resource cleanup in its
 existing lifecycle, including after execution and reporting failures.
 
 Shared VM command and workspace helpers are measured by `vm/create`; runtime
 ownership and cleanup are measured by `vm/destroy`. The native report staging
-helper is measured by `vm/test`. Other suites still test shared behavior without
+helper is measured by its owning `retain-native-reports` action. Other suites still test shared behavior without
 submitting overlapping primary coverage for those same files. Explicit exclusions
 keep maintained code in action directories named `test` measurable on Node 24.

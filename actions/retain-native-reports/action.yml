@@ -35,11 +35,11 @@ runs:
       with:
         script: |
           const path = require('node:path');
-          const { stageNativeReports } = require(path.resolve(process.env.ACTION_PATH, '../_internal/native-reports.cjs'));
+          const { stageNativeReports } = require(path.resolve(process.env.ACTION_PATH, 'native-reports.cjs'));
           stageNativeReports(process.env.NATIVE_REPORTS.split(/\r?\n/).filter(Boolean), process.env.REPORT_DIRECTORY);
     - id: reports
       if: ${{ !cancelled() }}
-      uses: hoverkraft-tech/ci-github-common/actions/quality/record-ci-reports@a34ef0cefdef3b1e68a61cea52aae223f06f35e7 # PR #683 (unreleased)
+      uses: hoverkraft-tech/ci-github-common/actions/quality/record-ci-reports@dc29a8bc52f1e7e5b17c9d891a90cde2bfcd7f45 # PR #683 (unreleased)
       with:
         operation: finalize
         recording: ${{ inputs.recording }}

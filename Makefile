@@ -10,7 +10,7 @@ help: ## Display help
 
 test: ## Run unit tests
 	@set -eu; \
-	for manifest in $(wildcard actions/*/*/package.json); do \
+	for manifest in $(wildcard actions/*/package.json actions/*/*/package.json); do \
 		npm --prefix "$${manifest%/package.json}" ci --ignore-scripts --no-audit --no-fund; \
 		npm --prefix "$${manifest%/package.json}" test; \
 	done

@@ -3,7 +3,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const { suite, test } = require("node:test");
-const { stageNativeReports } = require("../../../_internal/native-reports.cjs");
+const { stageNativeReports } = require("../native-reports.cjs");
 
 suite("native report staging", () => {
 	test("preserves bytes and rejects private files, symlinks and reused destinations", (t) => {

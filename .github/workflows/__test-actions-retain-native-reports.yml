@@ -4,6 +4,25 @@ on:
   workflow_call:
 permissions: {}
 jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: Arrange - Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Act - Verify staging validation
+        uses: hoverkraft-tech/ci-github-nodejs/actions/test@5464ea3d3a1101ce19cb28287bbec9af3bca7ebb # PR #624 (unreleased)
+        with:
+          working-directory: actions/retain-native-reports
+          command: test:ci
+          test-results: junit.xml
+          test-coverage: lcov.info
+          coverage: "true"
   retain:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -18,7 +37,7 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Arrange - Prepare fresh recording storage
         id: recording
-        uses: hoverkraft-tech/ci-github-common/actions/quality/record-ci-reports@a34ef0cefdef3b1e68a61cea52aae223f06f35e7 # PR #683 (unreleased)
+        uses: hoverkraft-tech/ci-github-common/actions/quality/record-ci-reports@dc29a8bc52f1e7e5b17c9d891a90cde2bfcd7f45 # PR #683 (unreleased)
         with:
           operation: prepare
           definition: '{"name":"Native report retention fixture","reports":[{"kind":"test","pattern":"native.xml"}]}'
@@ -43,7 +62,7 @@ jobs:
           recording: ${{ steps.recording.outputs.recording }}
           outcome: success
       - name: Arrange - Download retained evidence
-        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@a34ef0cefdef3b1e68a61cea52aae223f06f35e7 # PR #683 (unreleased)
+        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@dc29a8bc52f1e7e5b17c9d891a90cde2bfcd7f45 # PR #683 (unreleased)
         with:
           artifact-ids: ${{ steps.retain.outputs.artifact-id }}
           path: ${{ runner.temp }}/native-retention-artifacts
