@@ -25,7 +25,7 @@ The common reporting workflow owns consolidated publication.
 ## Usage
 
 ```yaml
-- uses: hoverkraft-tech/ci-github-iac/actions/retain-native-reports@a097f61bb3453c96cef27df54bb737797ec3ddb7 # refactor/unified-ci-reporting
+- uses: hoverkraft-tech/ci-github-iac/actions/retain-native-reports@16048b7a5bb3bd45190ab941ba35813f93387a65 # refactor/unified-ci-reporting
   with:
     # Newline-separated native report paths selected by the producer.
     # This input is required.

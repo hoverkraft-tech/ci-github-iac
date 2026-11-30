@@ -19,7 +19,7 @@ jobs:
           persist-credentials: false
       # jscpd:ignore-end
       - name: Act - Run vm/destroy unit tests
-        uses: hoverkraft-tech/ci-github-nodejs/actions/test@fad361333873e1a2c66b90a4ded5d8b6b7c4f23d # PR #624 (unreleased)
+        uses: hoverkraft-tech/ci-github-nodejs/actions/test@c1103859a3e760969aad47921da2174d19b68c92 # PR #624 (unreleased)
         with:
           test-results: junit.xml
           test-coverage: lcov.info
