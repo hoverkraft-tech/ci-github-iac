@@ -81,7 +81,7 @@ runs:
       with:
         definition: ${{ format('{{"name":"OpenTofu tests","project":{0},"reports":[{{"kind":"test","pattern":"*.xml"}}]}}', toJSON(steps.inputs.outputs.project)) }}
         operation: prepare
-      uses: hoverkraft-tech/ci-github-common/actions/quality/record-ci-reports@0dbf8c312048a8d354e1b0bab3e90627114c6faa # PR #683 (unreleased)
+      uses: hoverkraft-tech/ci-github-common/actions/quality/record-ci-reports@2d27a658505a68fba050c44cb6a6d4d08a45e8f2 # PR #683 (unreleased)
 
     - name: Install the pinned OpenTofu runtime
       uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
