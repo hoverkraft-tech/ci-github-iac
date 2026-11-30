@@ -2,20 +2,12 @@
 
 # ![Icon](data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGNsYXNzPSJmZWF0aGVyIGZlYXRoZXItY2hlY2stY2lyY2xlIiBjb2xvcj0icHVycGxlIj48cGF0aCBkPSJNMjIgMTEuMDhWMTJhMTAgMTAgMCAxIDEtNS45My05LjE0Ij48L3BhdGg+PHBvbHlsaW5lIHBvaW50cz0iMjIgNCAxMiAxNC4wMSA5IDExLjAxIj48L3BvbHlsaW5lPjwvc3ZnPg==) GitHub Action: Ansible - Test Molecule
 
-<div align="center">
-  <img src="../../../.github/logo.svg" width="60px" align="center" alt="Ansible - Test Molecule" />
-</div>
-
----
-
 <!-- header:end -->
 <!-- badges:start -->
 
 [![Marketplace](https://img.shields.io/badge/Marketplace-ansible------test--molecule-blue?logo=github-actions)](https://github.com/marketplace/actions/ansible---test-molecule)
 [![Release](https://img.shields.io/github/v/release/hoverkraft-tech/ci-github-iac)](https://github.com/hoverkraft-tech/ci-github-iac/releases)
-[![License](https://img.shields.io/github/license/hoverkraft-tech/ci-github-iac)](http://choosealicense.com/licenses/mit/)
 [![Stars](https://img.shields.io/github/stars/hoverkraft-tech/ci-github-iac?style=social)](https://img.shields.io/github/stars/hoverkraft-tech/ci-github-iac?style=social)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/hoverkraft-tech/ci-github-iac/blob/main/CONTRIBUTING.md)
 
 <!-- badges:end -->
 <!-- overview:start -->
@@ -88,7 +80,7 @@ a scenario targeting an externally created VM must not destroy it itself.
 Only native test outcomes are retained; no execution-status test is invented.
 Runtime state, inventory, installed tools and raw logs stay private. Native
 assertion details are public: use synthetic data and no_log for private values.
-Call common ci-reports once after all producers, then a separate CI complete
+Call common publish-ci-reports once after all producers, then a separate CI complete
 gate. Producers need contents: read and actions: read, without comment permissions.
 Never execute untrusted tests via pull_request_target.
 
@@ -98,7 +90,7 @@ Never execute untrusted tests via pull_request_target.
 ## Usage
 
 ```yaml
-- uses: hoverkraft-tech/ci-github-iac/actions/ansible/test-molecule@c4a1af55d8d3ac9e10e424c3b81c5aac63a8144f
+- uses: hoverkraft-tech/ci-github-iac/actions/ansible/test-molecule@5ede6dd791fa46005bf4bd67a801daa91904736a # refactor/unified-ci-reporting
   with:
     # Checkout-relative directory containing molecule.yml. The scenario defines its inventory, playbooks and test sequence.
     # This input is required.
@@ -108,7 +100,7 @@ Never execute untrusted tests via pull_request_target.
     # This input is required.
     ansible-requirements: ""
 
-    # Optional checkout-relative controller Python version file. Otherwise setup-python reads the root .python-version or uses the runner Python. For playbook or Molecule execution only; choose a version supported by the pinned tools.
+    # Controller Python version file for the pinned Molecule runtime. Empty uses the root .python-version, then the runner Python.
     python-version-file: ""
 
     # Optional checkout-relative ansible.cfg for scenario execution and collection search paths.
@@ -124,13 +116,13 @@ Never execute untrusted tests via pull_request_target.
 
 ## Inputs
 
-| **Input**                  | **Description**                                                                                                                                                                                                                      | **Required** | **Default** |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------ | ----------- |
-| **`molecule-scenario`**    | Checkout-relative directory containing molecule.yml. The scenario defines its inventory, playbooks and test sequence.                                                                                                                | **true**     | -           |
-| **`ansible-requirements`** | Checkout-relative requirements file containing exactly one stable ansible-core==X.Y.Z pin.                                                                                                                                           | **true**     | -           |
-| **`python-version-file`**  | Optional checkout-relative controller Python version file. Otherwise setup-python reads the root .python-version or uses the runner Python. For playbook or Molecule execution only; choose a version supported by the pinned tools. | **false**    | -           |
-| **`ansible-config`**       | Optional checkout-relative ansible.cfg for scenario execution and collection search paths.                                                                                                                                           | **false**    | -           |
-| **`test-timeout-minutes`** | Native test sequence deadline, from 1 to 40 minutes. Interrupted runs allow two additional minutes for scenario cleanup.                                                                                                             | **false**    | `20`        |
+| **Input**                  | **Description**                                                                                                              | **Required** | **Default** |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------ | ----------- |
+| **`molecule-scenario`**    | Checkout-relative directory containing molecule.yml. The scenario defines its inventory, playbooks and test sequence.        | **true**     | -           |
+| **`ansible-requirements`** | Checkout-relative requirements file containing exactly one stable ansible-core==X.Y.Z pin.                                   | **true**     | -           |
+| **`python-version-file`**  | Controller Python version file for the pinned Molecule runtime. Empty uses the root .python-version, then the runner Python. | **false**    | -           |
+| **`ansible-config`**       | Optional checkout-relative ansible.cfg for scenario execution and collection search paths.                                   | **false**    | -           |
+| **`test-timeout-minutes`** | Native test sequence deadline, from 1 to 40 minutes. Interrupted runs allow two additional minutes for scenario cleanup.     | **false**    | `20`        |
 
 <!-- inputs:end -->
 <!-- secrets:start -->
@@ -147,26 +139,10 @@ Never execute untrusted tests via pull_request_target.
 <!-- examples:start -->
 <!-- examples:end -->
 <!-- contributing:start -->
-
-## Contributing
-
-Contributions are welcome! Please see the [contributing guidelines](https://github.com/hoverkraft-tech/ci-github-iac/blob/main/CONTRIBUTING.md) for more details.
-
 <!-- contributing:end -->
 <!-- security:start -->
 <!-- security:end -->
 <!-- license:start -->
-
-## License
-
-This project is licensed under the MIT License.
-
-SPDX-License-Identifier: MIT
-
-Copyright © 2026 Hoverkraft
-
-For more details, see the [license](http://choosealicense.com/licenses/mit/).
-
 <!-- license:end -->
 <!-- generated:start -->
 

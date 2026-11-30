@@ -43,7 +43,7 @@
 #
 # ### Publish results
 #
-# Native JUnit is validated and retained through common record-ci-reports.
+# Native JUnit is validated and retained through common prepare-ci-reports.
 # Use synthetic expectations: native reports may contain assertion details.
 # Call ci-reports once after every producer and add a separate CI complete gate.
 # Producers need contents: read and actions: read, without comment permissions.
@@ -51,35 +51,49 @@
 # the consolidated report or comment. Never use pull_request_target for tests.
 ---
 name: Ansible - Test
-description: Run Ansible tests and retain validated native evidence for consolidated CI reporting.
+description: Run Ansible tests and retain validated native evidence for
+  consolidated CI reporting.
 author: Hoverkraft
 branding:
   icon: check-circle
   color: purple
 inputs:
   ansible-requirements:
-    description: Checkout-relative requirements file containing exactly one stable ansible-core==X.Y.Z pin.
+    description:
+      Checkout-relative requirements file containing exactly one stable
+      ansible-core==X.Y.Z pin.
     required: true
   test-playbook:
-    description: Checkout-relative playbook containing test assertions. This playbook is executed. Supply test-playbook or collection, exclusively.
+    description: Checkout-relative playbook containing test assertions. This
+      playbook is executed. Supply test-playbook or collection, exclusively.
     default: ""
   collection:
-    description: One checked-out collection directory containing galaxy.yml. Use a matrix for multiple collections.
+    description:
+      One checked-out collection directory containing galaxy.yml. Use a
+      matrix for multiple collections.
     default: ""
   target-python-version:
-    description: Optional Python major.minor for collection sanity checks. Empty tests all versions supported by Ansible Core.
+    description: Optional Python major.minor for collection sanity checks. Empty
+      tests all versions supported by Ansible Core.
     default: ""
   sanity-image:
-    description: Optional pinned Docker image for collection sanity. Requires target-python-version; empty uses Ansible Core's default image and Python matrix.
+    description: Optional pinned Docker image for collection sanity. Requires
+      target-python-version; empty uses Ansible Core's default image and Python
+      matrix.
     default: ""
   python-version-file:
-    description: Optional checkout-relative controller Python version file. Otherwise setup-python reads the root .python-version or uses the runner Python. For playbook or Molecule execution only; choose a version supported by the pinned tools.
+    description: Optional checkout-relative controller Python version file.
+      Otherwise setup-python reads the root .python-version or uses the runner
+      Python. For playbook or Molecule execution only; choose a version
+      supported by the pinned tools.
     default: ""
   ansible-config:
     description: Optional checkout-relative ansible.cfg file for test playbook execution.
     default: ""
   galaxy-requirements:
-    description: Optional checkout-relative Galaxy requirements file for third-party role and collection dependencies.
+    description:
+      Optional checkout-relative Galaxy requirements file for third-party
+      role and collection dependencies.
     default: ""
 outputs:
   report-artifact-id:
@@ -109,13 +123,6 @@ runs:
           } catch (error) {
             core.setFailed(error.message);
           }
-
-    - name: Register expected native test reports
-      id: recording
-      with:
-        definition: '{"name":"Ansible tests","reports":[{"kind":"test","pattern":"*.xml"}]}'
-        operation: prepare
-      uses: hoverkraft-tech/ci-github-common/actions/quality/record-ci-reports@2d27a658505a68fba050c44cb6a6d4d08a45e8f2 # PR #683 (unreleased)
 
     - name: Set up the controller Python
       if: steps.inputs.outputs.mode == 'playbook'
@@ -162,7 +169,8 @@ runs:
         collection-root: ${{ steps.inputs.outputs.collection-root }}
         target-python-version: ${{ steps.inputs.outputs.target-python-version }}
         docker-image: ${{ steps.inputs.outputs.sanity-image }}
-        test-deps: ${{ steps.inputs.outputs.galaxy != '' && format('-r {0}', steps.inputs.outputs.galaxy) || '' }}
+        test-deps: ${{ steps.inputs.outputs.galaxy != '' && format('-r {0}',
+          steps.inputs.outputs.galaxy) || '' }}
         coverage: never
 
     - name: Collect native Ansible reports
@@ -172,7 +180,8 @@ runs:
       env:
         ACTION_PATH: ${{ github.action_path }}
         ANSIBLE_REPORT_DIRECTORY: ${{ steps.inputs.outputs.report-directory }}
-        ANSIBLE_COLLECTION_ROOT: ${{ steps.sanity.outputs.checkout-directory || steps.inputs.outputs.collection }}
+        ANSIBLE_COLLECTION_ROOT: ${{ steps.sanity.outputs.checkout-directory ||
+          steps.inputs.outputs.collection }}
       with:
         script: |
           try {
@@ -184,10 +193,14 @@ runs:
 
     - name: Retain Ansible native evidence
       id: reports
-      if: ${{ !cancelled() && steps.recording.outcome == 'success' }}
+      if: ${{ !cancelled() && steps.inputs.outcome == 'success' }}
       uses: $/actions/retain-native-reports
       with:
-        outcome: ${{ (steps.inputs.outputs.mode == 'playbook' && steps.playbook.outcome == 'success' || steps.inputs.outputs.mode == 'sanity' && steps.sanity.outcome == 'success') && steps.collect.outcome == 'success' && 'success' || 'failure' }}
+        outcome:
+          ${{ (steps.inputs.outputs.mode == 'playbook' && steps.playbook.outcome
+          == 'success' || steps.inputs.outputs.mode == 'sanity' &&
+          steps.sanity.outcome == 'success') && steps.collect.outcome ==
+          'success' && 'success' || 'failure' }}
         files: ${{ steps.collect.outputs.report-files }}
-        report-directory: ${{ steps.recording.outputs.report-directory }}
-        recording: ${{ steps.recording.outputs.recording }}
+        definition: '{"name":"Ansible
+          tests","reports":[{"kind":"test","pattern":"*.xml"}]}'

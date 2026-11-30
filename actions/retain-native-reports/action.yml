@@ -1,4 +1,4 @@
-# IaC producers use this action to stage native XML in fresh recording storage.
+# IaC producers use this action to stage native XML in fresh report storage.
 # The common reporting workflow owns consolidated publication.
 name: Retain native IaC reports
 description: Stage only bounded native XML files and finalize the common report contract.
@@ -10,14 +10,11 @@ inputs:
   files:
     description: Newline-separated native report paths selected by the producer.
     required: true
-  report-directory:
-    description: Fresh destination allocated by common recording.
-    required: true
-  recording:
-    description: Prepared common recording handle.
-    required: true
   outcome:
     description: Producer execution outcome.
+    required: true
+  definition:
+    description: JSON report definition provided by the producer.
     required: true
 outputs:
   artifact-id:
@@ -31,16 +28,27 @@ runs:
       env:
         ACTION_PATH: ${{ github.action_path }}
         NATIVE_REPORTS: ${{ inputs.files }}
-        REPORT_DIRECTORY: ${{ inputs.report-directory }}
       with:
         script: |
+          const fs = require('node:fs');
           const path = require('node:path');
           const { stageNativeReports } = require(path.resolve(process.env.ACTION_PATH, 'native-reports.cjs'));
-          stageNativeReports(process.env.NATIVE_REPORTS.split(/\r?\n/).filter(Boolean), process.env.REPORT_DIRECTORY);
+          const directory = fs.mkdtempSync(path.join(process.env.RUNNER_TEMP, 'iac-reports-'));
+          core.setOutput('directory', directory);
+          stageNativeReports(process.env.NATIVE_REPORTS.split(/\r?\n/).filter(Boolean), directory);
     - id: reports
       if: ${{ !cancelled() }}
-      uses: hoverkraft-tech/ci-github-common/actions/quality/record-ci-reports@2d27a658505a68fba050c44cb6a6d4d08a45e8f2 # PR #683 (unreleased)
+      uses: hoverkraft-tech/ci-github-common/actions/quality/prepare-ci-reports@2654703ceb0e0e04f240e8582f4b810bd1738f8d # PR #683 (unreleased)
       with:
-        operation: finalize
-        recording: ${{ inputs.recording }}
-        outcome: ${{ inputs.outcome == 'success' && steps.stage.outcome == 'success' && 'success' || 'failure' }}
+        definition: ${{ inputs.definition }}
+        directory: ${{ steps.stage.outputs.directory }}
+        outcome:
+          ${{ inputs.outcome == 'success' && steps.stage.outcome == 'success' &&
+          'success' || 'failure' }}
+    - name: Clean retained report staging
+      if: ${{ always() && steps.stage.outputs.directory != '' }}
+      uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+      env:
+        REPORT_DIRECTORY: ${{ steps.stage.outputs.directory }}
+      with:
+        script: await io.rmRF(process.env.REPORT_DIRECTORY);

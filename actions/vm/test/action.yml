@@ -33,26 +33,30 @@
 # case is added for execution status. VM cleanup stays with the caller.
 # Native assertion details are public: never match or print credentials.
 # Infrastructure assertions produce test results, not application code coverage.
-# Call common ci-reports once after all test jobs. Producers need contents: read
+# Call common publish-ci-reports once after all test jobs. Producers need contents: read
 # and actions: read; comments and summaries belong to the reporting workflow.
 # Use a separate CI complete gate for all required jobs and reporting.
 # Never use pull_request_target to execute untrusted suites.
 ---
 name: VM - Test
-description: Run vm tests and retain validated native evidence for consolidated CI reporting.
+description: Run vm tests and retain validated native evidence for consolidated
+  CI reporting.
 author: Hoverkraft
 branding:
   icon: check-circle
   color: purple
 inputs:
   vm:
-    description: VM reference returned by vm/create in the same job; works with either backend.
+    description: VM reference returned by vm/create in the same job; works with
+      either backend.
     required: true
   goss-file:
     description: Required checkout-relative Goss suite, including any referenced Goss files.
     required: true
   goss-vars:
-    description: Optional checkout-relative JSON or YAML variables file. Use values suitable for public reports.
+    description:
+      Optional checkout-relative JSON or YAML variables file. Use values
+      suitable for public reports.
     default: ""
   test-timeout-minutes:
     description: Combined Goss setup and execution timeout, from 1 to 40 minutes.
@@ -64,13 +68,6 @@ outputs:
 runs:
   using: composite
   steps:
-    - name: Register expected native test reports
-      id: recording
-      with:
-        definition: '{"name":"VM tests","reports":[{"kind":"test","pattern":"*.xml"}]}'
-        operation: prepare
-      uses: hoverkraft-tech/ci-github-common/actions/quality/record-ci-reports@2d27a658505a68fba050c44cb6a6d4d08a45e8f2 # PR #683 (unreleased)
-
     - name: Run Goss assertions
       id: test
       uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
@@ -104,10 +101,9 @@ runs:
 
     - name: Retain VM native evidence
       id: reports
-      if: ${{ !cancelled() && steps.recording.outcome == 'success' }}
+      if: ${{ !cancelled() }}
       uses: $/actions/retain-native-reports
       with:
         outcome: ${{ steps.test.outcome == 'success' && 'success' || 'failure' }}
         files: ${{ steps.test.outputs.report-files }}
-        report-directory: ${{ steps.recording.outputs.report-directory }}
-        recording: ${{ steps.recording.outputs.recording }}
+        definition: '{"name":"VM tests","reports":[{"kind":"test","pattern":"*.xml"}]}'

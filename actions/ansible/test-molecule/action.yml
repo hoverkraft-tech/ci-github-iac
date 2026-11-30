@@ -62,31 +62,41 @@
 # Only native test outcomes are retained; no execution-status test is invented.
 # Runtime state, inventory, installed tools and raw logs stay private. Native
 # assertion details are public: use synthetic data and no_log for private values.
-# Call common ci-reports once after all producers, then a separate CI complete
+# Call common publish-ci-reports once after all producers, then a separate CI complete
 # gate. Producers need contents: read and actions: read, without comment permissions.
 # Never execute untrusted tests via pull_request_target.
 ---
 name: Ansible - Test Molecule
-description: Run molecule tests and retain validated native evidence for consolidated CI reporting.
+description: Run molecule tests and retain validated native evidence for
+  consolidated CI reporting.
 author: Hoverkraft
 branding:
   icon: check-circle
   color: purple
 inputs:
   molecule-scenario:
-    description: Checkout-relative directory containing molecule.yml. The scenario defines its inventory, playbooks and test sequence.
+    description:
+      Checkout-relative directory containing molecule.yml. The scenario
+      defines its inventory, playbooks and test sequence.
     required: true
   ansible-requirements:
-    description: Checkout-relative requirements file containing exactly one stable ansible-core==X.Y.Z pin.
+    description:
+      Checkout-relative requirements file containing exactly one stable
+      ansible-core==X.Y.Z pin.
     required: true
   python-version-file:
-    description: Optional checkout-relative controller Python version file. Otherwise setup-python reads the root .python-version or uses the runner Python. For playbook or Molecule execution only; choose a version supported by the pinned tools.
+    description: Controller Python version file for the pinned Molecule runtime.
+      Empty uses the root .python-version, then the runner Python.
     default: ""
   ansible-config:
-    description: Optional checkout-relative ansible.cfg for scenario execution and collection search paths.
+    description:
+      Optional checkout-relative ansible.cfg for scenario execution and
+      collection search paths.
     default: ""
   test-timeout-minutes:
-    description: Native test sequence deadline, from 1 to 40 minutes. Interrupted runs allow two additional minutes for scenario cleanup.
+    description:
+      Native test sequence deadline, from 1 to 40 minutes. Interrupted
+      runs allow two additional minutes for scenario cleanup.
     default: "20"
 outputs:
   report-artifact-id:
@@ -113,13 +123,6 @@ runs:
           } catch (error) {
             core.setFailed(error.message);
           }
-
-    - name: Register expected native test reports
-      id: recording
-      with:
-        definition: '{"name":"Molecule tests","reports":[{"kind":"test","pattern":"*.xml"}]}'
-        operation: prepare
-      uses: hoverkraft-tech/ci-github-common/actions/quality/record-ci-reports@2d27a658505a68fba050c44cb6a6d4d08a45e8f2 # PR #683 (unreleased)
 
     - name: Set up the controller Python
       uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -174,10 +177,12 @@ runs:
 
     - name: Retain Molecule native evidence
       id: reports
-      if: ${{ !cancelled() && steps.recording.outcome == 'success' }}
+      if: ${{ !cancelled() && steps.scenario-inputs.outcome == 'success' }}
       uses: $/actions/retain-native-reports
       with:
-        outcome: ${{ steps.scenario-execution.outcome == 'success' && steps.scenario-reports.outcome == 'success' && 'success' || 'failure' }}
+        outcome: ${{ steps.scenario-execution.outcome == 'success' &&
+          steps.scenario-reports.outcome == 'success' && 'success' || 'failure'
+          }}
         files: ${{ steps.scenario-reports.outputs.report-files }}
-        report-directory: ${{ steps.recording.outputs.report-directory }}
-        recording: ${{ steps.recording.outputs.recording }}
+        definition: '{"name":"Molecule
+          tests","reports":[{"kind":"test","pattern":"*.xml"}]}'

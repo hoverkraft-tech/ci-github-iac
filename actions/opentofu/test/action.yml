@@ -22,12 +22,13 @@
 # Only native test outcomes are retained; no execution-status test is invented.
 # Runtime state, inventory, installed tools and raw logs stay private. Native
 # assertion details are public: use synthetic data and no_log for private values.
-# Call common ci-reports once after all producers, then a separate CI complete
+# Call common publish-ci-reports once after all producers, then a separate CI complete
 # gate. Producers need contents: read and actions: read, without comment permissions.
 # Never execute untrusted tests via pull_request_target.
 ---
 name: OpenTofu - Test
-description: Run opentofu tests and retain validated native evidence for consolidated CI reporting.
+description: Run opentofu tests and retain validated native evidence for
+  consolidated CI reporting.
 author: Hoverkraft
 branding:
   icon: check-circle
@@ -37,7 +38,9 @@ inputs:
     description: Checkout-relative module directory containing native OpenTofu tests.
     required: true
   tofu-version-file:
-    description: Checkout-relative file containing an exact stable OpenTofu version maintained by the consumer.
+    description:
+      Checkout-relative file containing an exact stable OpenTofu version
+      maintained by the consumer.
     required: true
 outputs:
   report-artifact-id:
@@ -76,13 +79,6 @@ runs:
           core.setOutput('directory', reports);
           core.setOutput('id', path.basename(reports));
 
-    - name: Register expected native test reports
-      id: recording
-      with:
-        definition: ${{ format('{{"name":"OpenTofu tests","project":{0},"reports":[{{"kind":"test","pattern":"*.xml"}}]}}', toJSON(steps.inputs.outputs.project)) }}
-        operation: prepare
-      uses: hoverkraft-tech/ci-github-common/actions/quality/record-ci-reports@2d27a658505a68fba050c44cb6a6d4d08a45e8f2 # PR #683 (unreleased)
-
     - name: Install the pinned OpenTofu runtime
       uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
       with:
@@ -105,10 +101,13 @@ runs:
 
     - name: Retain OpenTofu native evidence
       id: reports
-      if: ${{ !cancelled() && steps.recording.outcome == 'success' }}
+      if: ${{ !cancelled() && steps.inputs.outcome == 'success' }}
       uses: $/actions/retain-native-reports
       with:
-        outcome: ${{ steps.opentofu-tests.outcome == 'success' && 'success' || 'failure' }}
+        outcome:
+          ${{ steps.opentofu-tests.outcome == 'success' && 'success' || 'failure'
+          }}
         files: ${{ steps.opentofu-tests.outputs.report }}
-        report-directory: ${{ steps.recording.outputs.report-directory }}
-        recording: ${{ steps.recording.outputs.recording }}
+        definition: ${{ format('{{"name":"OpenTofu
+          tests","project":{0},"reports":[{{"kind":"test","pattern":"*.xml"}}]}}',
+          toJSON(steps.inputs.outputs.project)) }}

@@ -2,20 +2,12 @@
 
 # ![Icon](data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGNsYXNzPSJmZWF0aGVyIGZlYXRoZXItY2hlY2stY2lyY2xlIiBjb2xvcj0icHVycGxlIj48cGF0aCBkPSJNMjIgMTEuMDhWMTJhMTAgMTAgMCAxIDEtNS45My05LjE0Ij48L3BhdGg+PHBvbHlsaW5lIHBvaW50cz0iMjIgNCAxMiAxNC4wMSA5IDExLjAxIj48L3BvbHlsaW5lPjwvc3ZnPg==) GitHub Action: VM - Test
 
-<div align="center">
-  <img src="../../../.github/logo.svg" width="60px" align="center" alt="VM - Test" />
-</div>
-
----
-
 <!-- header:end -->
 <!-- badges:start -->
 
 [![Marketplace](https://img.shields.io/badge/Marketplace-vm------test-blue?logo=github-actions)](https://github.com/marketplace/actions/vm---test)
 [![Release](https://img.shields.io/github/v/release/hoverkraft-tech/ci-github-iac)](https://github.com/hoverkraft-tech/ci-github-iac/releases)
-[![License](https://img.shields.io/github/license/hoverkraft-tech/ci-github-iac)](http://choosealicense.com/licenses/mit/)
 [![Stars](https://img.shields.io/github/stars/hoverkraft-tech/ci-github-iac?style=social)](https://img.shields.io/github/stars/hoverkraft-tech/ci-github-iac?style=social)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/hoverkraft-tech/ci-github-iac/blob/main/CONTRIBUTING.md)
 
 <!-- badges:end -->
 <!-- overview:start -->
@@ -59,7 +51,7 @@ then validates and retains it even after assertion failures. No synthetic test
 case is added for execution status. VM cleanup stays with the caller.
 Native assertion details are public: never match or print credentials.
 Infrastructure assertions produce test results, not application code coverage.
-Call common ci-reports once after all test jobs. Producers need contents: read
+Call common publish-ci-reports once after all test jobs. Producers need contents: read
 and actions: read; comments and summaries belong to the reporting workflow.
 Use a separate CI complete gate for all required jobs and reporting.
 Never use pull_request_target to execute untrusted suites.
@@ -70,7 +62,7 @@ Never use pull_request_target to execute untrusted suites.
 ## Usage
 
 ```yaml
-- uses: hoverkraft-tech/ci-github-iac/actions/vm/test@c4a1af55d8d3ac9e10e424c3b81c5aac63a8144f
+- uses: hoverkraft-tech/ci-github-iac/actions/vm/test@5ede6dd791fa46005bf4bd67a801daa91904736a # refactor/unified-ci-reporting
   with:
     # VM reference returned by vm/create in the same job; works with either backend.
     # This input is required.
@@ -115,26 +107,10 @@ Never use pull_request_target to execute untrusted suites.
 <!-- examples:start -->
 <!-- examples:end -->
 <!-- contributing:start -->
-
-## Contributing
-
-Contributions are welcome! Please see the [contributing guidelines](https://github.com/hoverkraft-tech/ci-github-iac/blob/main/CONTRIBUTING.md) for more details.
-
 <!-- contributing:end -->
 <!-- security:start -->
 <!-- security:end -->
 <!-- license:start -->
-
-## License
-
-This project is licensed under the MIT License.
-
-SPDX-License-Identifier: MIT
-
-Copyright © 2026 Hoverkraft
-
-For more details, see the [license](http://choosealicense.com/licenses/mit/).
-
 <!-- license:end -->
 <!-- generated:start -->
 

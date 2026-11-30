@@ -1,9 +1,8 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const { createHash } = require("node:crypto");
 
-// Inspect the actual retained bytes through the shared download action.
+// Inspect the bytes downloaded by the public artifact action.
 class PublishedReports {
 	constructor(github, context) {
 		Object.assign(this, { github, context });
@@ -12,7 +11,7 @@ class PublishedReports {
 		const directory = process.env.EVIDENCE_DIRECTORY;
 		const manifests = fs
 			.readdirSync(directory, { recursive: true })
-			.filter((file) => path.basename(file) === "result.json");
+			.filter((file) => path.basename(file) === "report.json");
 		assert.equal(manifests.length, expectedCount);
 		const artifacts = await this.github.paginate(
 			this.github.rest.actions.listWorkflowRunArtifacts,
@@ -21,24 +20,20 @@ class PublishedReports {
 		return manifests.map((file) => {
 			const root = path.dirname(path.join(directory, file));
 			const result = JSON.parse(
-				fs.readFileSync(path.join(root, "result.json"), "utf8"),
+				fs.readFileSync(path.join(root, "report.json"), "utf8"),
 			);
-			assert.equal(result.version, 2);
-			assert.match(result.id, /^[a-f0-9-]{36}$/);
+			assert.equal(result.version, 1);
+			assert.equal(result.run, String(this.context.runId));
 			const artifact = artifacts.find(
-				(item) => item.name === `ci-report-v2-result-${result.id}`,
+				(item) => item.name === result.artifactName,
 			);
 			assert.ok(artifact);
 			assert.equal(artifact.expired, false);
-			const files = result.assets.map((asset) => path.join(root, asset.file));
-			for (const asset of result.assets) {
-				assert.match(asset.file, /^reports\/[^/]+\.xml$/);
-				const bytes = fs.readFileSync(path.join(root, asset.file));
-				assert.equal(
-					createHash("sha256").update(bytes).digest("hex"),
-					asset.sha256,
-				);
-			}
+			const files = fs.existsSync(path.join(root, "native"))
+				? fs
+						.readdirSync(path.join(root, "native"))
+						.map((file) => path.join(root, "native", file))
+				: [];
 			const text = files
 				.map((file) => fs.readFileSync(file, "utf8"))
 				.join("\n");
@@ -47,22 +42,13 @@ class PublishedReports {
 				files.length || result.errors.length,
 				"Missing native evidence must remain an error",
 			);
-			const retained = fs
-				.readdirSync(root, { recursive: true })
-				.filter((file) => fs.statSync(path.join(root, file)).isFile())
-				.sort();
-			assert.deepEqual(
-				retained,
-				["result.json", ...result.assets.map((asset) => asset.file)].sort(),
-			);
 			return { directory: root, artifact, files, text, result };
 		});
 	}
 	async negativeFixtures() {
-		const directory = process.env.EVIDENCE_DIRECTORY;
 		const count = fs
-			.readdirSync(directory, { recursive: true })
-			.filter((file) => path.basename(file) === "result.json").length;
+			.readdirSync(process.env.EVIDENCE_DIRECTORY, { recursive: true })
+			.filter((file) => path.basename(file) === "report.json").length;
 		return (await this.read(count))
 			.filter(({ result }) => result.outcome !== "success")
 			.map(({ artifact }) => artifact.id)

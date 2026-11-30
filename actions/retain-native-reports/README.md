@@ -2,20 +2,12 @@
 
 # ![Icon](data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGNsYXNzPSJmZWF0aGVyIGZlYXRoZXItZmlsZS10ZXh0IiBjb2xvcj0iYmx1ZSI+PHBhdGggZD0iTTE0IDJINmEyIDIgMCAwIDAtMiAydjE2YTIgMiAwIDAgMCAyIDJoMTJhMiAyIDAgMCAwIDItMlY4eiI+PC9wYXRoPjxwb2x5bGluZSBwb2ludHM9IjE0IDIgMTQgOCAyMCA4Ij48L3BvbHlsaW5lPjxsaW5lIHgxPSIxNiIgeTE9IjEzIiB4Mj0iOCIgeTI9IjEzIj48L2xpbmU+PGxpbmUgeDE9IjE2IiB5MT0iMTciIHgyPSI4IiB5Mj0iMTciPjwvbGluZT48cG9seWxpbmUgcG9pbnRzPSIxMCA5IDkgOSA4IDkiPjwvcG9seWxpbmU+PC9zdmc+) GitHub Action: Retain native IaC reports
 
-<div align="center">
-  <img src="../../.github/logo.svg" width="60px" align="center" alt="Retain native IaC reports" />
-</div>
-
----
-
 <!-- header:end -->
 <!-- badges:start -->
 
 [![Marketplace](https://img.shields.io/badge/Marketplace-retain--native--iac--reports-blue?logo=github-actions)](https://github.com/marketplace/actions/retain-native-iac-reports)
 [![Release](https://img.shields.io/github/v/release/hoverkraft-tech/ci-github-iac)](https://github.com/hoverkraft-tech/ci-github-iac/releases)
-[![License](https://img.shields.io/github/license/hoverkraft-tech/ci-github-iac)](http://choosealicense.com/licenses/mit/)
 [![Stars](https://img.shields.io/github/stars/hoverkraft-tech/ci-github-iac?style=social)](https://img.shields.io/github/stars/hoverkraft-tech/ci-github-iac?style=social)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/hoverkraft-tech/ci-github-iac/blob/main/CONTRIBUTING.md)
 
 <!-- badges:end -->
 <!-- overview:start -->
@@ -24,7 +16,7 @@
 
 Stage only bounded native XML files and finalize the common report contract.
 
-IaC producers use this action to stage native XML in fresh recording storage.
+IaC producers use this action to stage native XML in fresh report storage.
 The common reporting workflow owns consolidated publication.
 
 <!-- overview:end -->
@@ -33,23 +25,19 @@ The common reporting workflow owns consolidated publication.
 ## Usage
 
 ```yaml
-- uses: hoverkraft-tech/ci-github-iac/actions/retain-native-reports@c4a1af55d8d3ac9e10e424c3b81c5aac63a8144f
+- uses: hoverkraft-tech/ci-github-iac/actions/retain-native-reports@5ede6dd791fa46005bf4bd67a801daa91904736a # refactor/unified-ci-reporting
   with:
     # Newline-separated native report paths selected by the producer.
     # This input is required.
     files: ""
 
-    # Fresh destination allocated by common recording.
-    # This input is required.
-    report-directory: ""
-
-    # Prepared common recording handle.
-    # This input is required.
-    recording: ""
-
     # Producer execution outcome.
     # This input is required.
     outcome: ""
+
+    # JSON report definition provided by the producer.
+    # This input is required.
+    definition: ""
 ```
 
 <!-- usage:end -->
@@ -57,12 +45,11 @@ The common reporting workflow owns consolidated publication.
 
 ## Inputs
 
-| **Input**              | **Description**                                                 | **Required** | **Default** |
-| ---------------------- | --------------------------------------------------------------- | ------------ | ----------- |
-| **`files`**            | Newline-separated native report paths selected by the producer. | **true**     | -           |
-| **`report-directory`** | Fresh destination allocated by common recording.                | **true**     | -           |
-| **`recording`**        | Prepared common recording handle.                               | **true**     | -           |
-| **`outcome`**          | Producer execution outcome.                                     | **true**     | -           |
+| **Input**        | **Description**                                                 | **Required** | **Default** |
+| ---------------- | --------------------------------------------------------------- | ------------ | ----------- |
+| **`files`**      | Newline-separated native report paths selected by the producer. | **true**     | -           |
+| **`outcome`**    | Producer execution outcome.                                     | **true**     | -           |
+| **`definition`** | JSON report definition provided by the producer.                | **true**     | -           |
 
 <!-- inputs:end -->
 <!-- secrets:start -->
@@ -79,26 +66,10 @@ The common reporting workflow owns consolidated publication.
 <!-- examples:start -->
 <!-- examples:end -->
 <!-- contributing:start -->
-
-## Contributing
-
-Contributions are welcome! Please see the [contributing guidelines](https://github.com/hoverkraft-tech/ci-github-iac/blob/main/CONTRIBUTING.md) for more details.
-
 <!-- contributing:end -->
 <!-- security:start -->
 <!-- security:end -->
 <!-- license:start -->
-
-## License
-
-This project is licensed under the MIT License.
-
-SPDX-License-Identifier: MIT
-
-Copyright © 2026 Hoverkraft
-
-For more details, see the [license](http://choosealicense.com/licenses/mit/).
-
 <!-- license:end -->
 <!-- generated:start -->
 
