@@ -16,10 +16,8 @@ jobs:
         with:
           persist-credentials: false
       - name: Act - Test native report validation
-        uses: hoverkraft-tech/ci-github-nodejs/actions/test@3ba26a82aae406c87bb99c80dfe46299fc808cbb # PR #624 (unreleased)
+        uses: hoverkraft-tech/ci-github-nodejs/actions/test@a52b36c38477c7e8419c6e8ac582bc51df906228 # PR #624 (unreleased)
         with:
-          test-results: junit.xml
-          test-coverage: lcov.info
           working-directory: actions/opentofu/test
           command: test:ci
           coverage: "true"
@@ -59,7 +57,7 @@ jobs:
           working-directory: tests/fixture/opentofu
           tofu-version-file: tests/fixture/opentofu/.opentofu-version
       - name: Arrange - Download scenarios native-artifacts-0 evidence
-        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@23aa1846c8c6d829f321984b6d0252ebc36b01ee # PR #683 (unreleased)
+        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@26f3d6878844ec53849eec6ac75af8d14ea402e9 # 5.0.0
         with:
           artifact-ids: ${{ steps.opentofu-tests.outputs.report-artifact-id }}
           path: ${{ runner.temp }}/native-artifacts-0
@@ -93,6 +91,6 @@ jobs:
             core.setOutput('negative-fixtures', process.env.NEGATIVE_ARTIFACT_IDS);
       - name: Cleanup - Discard opentofu-test scenarios negative results
         if: steps.verify-opentofu-test-scenarios.outputs.negative-fixtures != ''
-        uses: hoverkraft-tech/ci-github-common/actions/quality/discard-report-fixtures@1885f0a6b433228e28c0ea7df8d41bd5e2c24665 # PR #683 (unreleased)
+        uses: hoverkraft-tech/ci-github-common/actions/quality/discard-report-fixtures@26f3d6878844ec53849eec6ac75af8d14ea402e9 # 5.0.0
         with:
           artifact-ids: ${{ steps.verify-opentofu-test-scenarios.outputs.negative-fixtures }}
