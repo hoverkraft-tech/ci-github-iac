@@ -10,6 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
+      actions: read
       contents: read
     steps:
       - name: Arrange - Checkout action sources
@@ -18,18 +19,18 @@ jobs:
           persist-credentials: false
       # jscpd:ignore-end
       - name: Act - Run vm/test unit tests
-        uses: hoverkraft-tech/ci-github-nodejs/actions/test@98d91b1cc347efc64cd5fb20bc0ebc076acad114 # 3.1.0
+        uses: hoverkraft-tech/ci-github-nodejs/actions/test@133df96fa31a002107174959beafa09808597051 # PR #624 (unreleased)
         with:
           working-directory: actions/vm/test
-          command: test:ci
-          coverage: ""
+          engine: node:test
+          coverage: "true"
+          arguments: '["--test-coverage-exclude=**/tests/**","--test-coverage-include=*.cjs"]'
   guest:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     permissions:
       actions: read
       contents: read
-      pull-requests: write
     strategy:
       fail-fast: false
       matrix:
@@ -65,17 +66,6 @@ jobs:
             sudo -n usermod -aG iac-goss "$(id -un)"
             ! id -nG | grep -qw iac-goss
           '
-      - name: Arrange - Capture existing comments when publication is disabled
-        if: ${{ matrix.backend == 'lima' }}
-        id: comment-before
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
-        env:
-          REPORT_NAME: Goss - ${{ matrix.backend }} - valid
-        with:
-          script: |
-            const { PublishedReports } = require('./tests/helpers/published-reports.cjs');
-            const published = new PublishedReports(github, context);
-            core.setOutput('comments', JSON.stringify(await published.readComments(process.env.REPORT_NAME)));
       - name: Act - Validate valid suite
         if: ${{ !cancelled() && steps.vm.outcome == 'success' }}
         id: valid
@@ -83,36 +73,29 @@ jobs:
         uses: $/actions/vm/test
         with:
           vm: ${{ steps.vm.outputs.vm }}
-          comment: ${{ matrix.backend != 'lima' }}
           goss-file: tests/fixture/goss/valid.yaml
           goss-vars: tests/fixture/goss/vars.json
           test-timeout-minutes: 1
-          report-name: Goss - ${{ matrix.backend }} - valid
+      - name: Arrange - Download guest native-artifacts-0 evidence
+        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@26f3d6878844ec53849eec6ac75af8d14ea402e9 # 5.0.0
+        with:
+          artifact-ids: ${{ steps.valid.outputs.report-artifact-id }}
+          path: ${{ runner.temp }}/native-artifacts-0
+        if: ${{ !cancelled() }}
       - name: Assert - Check valid results and retained reports
         if: ${{ !cancelled() && steps.vm.outcome == 'success' }}
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
+          EVIDENCE_DIRECTORY: ${{ runner.temp }}/native-artifacts-0
           OUTCOME: ${{ steps.valid.outcome }}
-          REPORT_NAME: Goss - ${{ matrix.backend }} - valid
-          EXPECT_COMMENT: ${{ matrix.backend != 'lima' }}
-          COMMENTS_BEFORE: ${{ steps.comment-before.outputs.comments }}
         with:
           script: |
             const assert = require('node:assert/strict');
             const { PublishedReports } = require('./tests/helpers/published-reports.cjs');
-            const published = new PublishedReports(github, context);
+            const published = new PublishedReports(context);
             assert.equal(process.env.OUTCOME, 'success');
-            const reports = await published.read('vm-test-', 1);
-            assert.ok(reports.some(report => report.text.includes('goss-execution')));
-            if (process.env.EXPECT_COMMENT === 'true') {
-              await published.comment(process.env.REPORT_NAME);
-            } else {
-              assert.deepEqual(
-                await published.readComments(process.env.REPORT_NAME),
-                JSON.parse(process.env.COMMENTS_BEFORE),
-                'Disabled publication must leave existing comments unchanged',
-              );
-            }
+            const reports = await published.read(1);
+            assert.ok(reports.some(report => report.files.some(file => file.endsWith('/1-goss.xml'))));
       - name: Act - Validate invalid suite
         if: ${{ !cancelled() && steps.vm.outcome == 'success' }}
         id: invalid
@@ -123,7 +106,6 @@ jobs:
           goss-file: tests/fixture/goss/invalid.yaml
           goss-vars: tests/fixture/goss/vars.json
           test-timeout-minutes: 1
-          report-name: Goss - ${{ matrix.backend }} - invalid
       - name: Act - Validate empty suite
         if: ${{ !cancelled() && steps.vm.outcome == 'success' }}
         id: empty
@@ -134,7 +116,6 @@ jobs:
           goss-file: tests/fixture/goss/empty.yaml
           goss-vars: tests/fixture/goss/vars.json
           test-timeout-minutes: 1
-          report-name: Goss - ${{ matrix.backend }} - empty
       - name: Act - Validate timeout suite
         if: ${{ !cancelled() && steps.vm.outcome == 'success' }}
         id: timeout
@@ -145,27 +126,45 @@ jobs:
           goss-file: tests/fixture/goss/timeout.yaml
           goss-vars: tests/fixture/goss/vars.json
           test-timeout-minutes: 1
-          report-name: Goss - ${{ matrix.backend }} - timeout
-      - name: Assert - Check failed suites, independent artifacts and comments
+      - name: Arrange - Download guest native-artifacts-1 evidence
+        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@26f3d6878844ec53849eec6ac75af8d14ea402e9 # 5.0.0
+        with:
+          artifact-ids: ${{ steps.valid.outputs.report-artifact-id }},${{
+            steps.invalid.outputs.report-artifact-id }},${{
+            steps.empty.outputs.report-artifact-id }},${{
+            steps.timeout.outputs.report-artifact-id }}
+          path: ${{ runner.temp }}/native-artifacts-1
+        if: ${{ !cancelled() }}
+      - name: Assert - Check failed suites and independent native artifacts
+        id: verify-vm-test-guest
         if: ${{ !cancelled() && steps.vm.outcome == 'success' }}
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
+          EVIDENCE_DIRECTORY: ${{ runner.temp }}/native-artifacts-1
           INVALID: ${{ steps.invalid.outcome }}
           EMPTY: ${{ steps.empty.outcome }}
           TIMEOUT: ${{ steps.timeout.outcome }}
           BACKEND: ${{ matrix.backend }}
+          NEGATIVE_ARTIFACT_IDS:
+            ${{ steps.invalid.outputs.report-artifact-id }},${{
+            steps.empty.outputs.report-artifact-id }},${{
+            steps.timeout.outputs.report-artifact-id }}
         with:
           script: |
             const assert = require('node:assert/strict');
             const { PublishedReports } = require('./tests/helpers/published-reports.cjs');
             for (const outcome of [process.env.INVALID, process.env.EMPTY, process.env.TIMEOUT])
               assert.equal(outcome, 'failure');
-            const published = new PublishedReports(github, context);
-            const reports = await published.read('vm-test-', 4);
-            assert.equal(reports.filter(report => report.text.includes('failures="1"')).length, 3);
+            const published = new PublishedReports(context);
+            const reports = await published.read(4);
+            assert.equal(reports.filter(report => report.result.outcome === 'failure').length, 3);
             assert.ok(reports.some(report => report.text.includes('iac-missing-synthetic-file')));
-            for (const name of ['invalid', 'empty', 'timeout'])
-              await published.comment(`Goss - ${process.env.BACKEND} - ${name}`);
+            core.setOutput('negative-fixtures', process.env.NEGATIVE_ARTIFACT_IDS);
+      - name: Cleanup - Discard vm-test guest negative results
+        if: steps.verify-vm-test-guest.outputs.negative-fixtures != ''
+        uses: hoverkraft-tech/ci-github-common/actions/quality/discard-report-fixtures@26f3d6878844ec53849eec6ac75af8d14ea402e9 # 5.0.0
+        with:
+          artifact-ids: ${{ steps.verify-vm-test-guest.outputs.negative-fixtures }}
       - name: Cleanup - Destroy VM
         if: ${{ always() && steps.vm.outputs.vm != '' }}
         uses: $/actions/vm/destroy

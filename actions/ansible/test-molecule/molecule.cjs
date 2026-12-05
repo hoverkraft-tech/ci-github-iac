@@ -89,9 +89,7 @@ class MoleculeScenario {
 			? await this.execute("destroy", "2m").catch(() => null)
 			: 0;
 		const cleanupFailed = cleanup !== 0;
-		const native = (await this.reportFiles()).filter(
-			(file) => path.basename(file) !== "scenario.xml",
-		);
+		const native = await this.reportFiles();
 		const hasAssertions = native.some((file) =>
 			/<testcase[\s>]/.test(fs.readFileSync(file, "utf8")),
 		);
@@ -99,11 +97,6 @@ class MoleculeScenario {
 		const message = cleanupFailed
 			? "Molecule was interrupted and scenario cleanup failed"
 			: "Molecule failed, timed out or produced no native assertions";
-		fs.writeFileSync(
-			path.join(this.directory, "scenario.xml"),
-			`<testsuite name="molecule" tests="1" failures="${failed ? 1 : 0}"><testcase name="scenario">${failed ? `<failure message="${message}"/>` : ""}</testcase></testsuite>\n`,
-			{ flag: "wx" },
-		);
 		if (failed) throw new Error(`${message}; inspect the scenario reports`);
 	}
 }

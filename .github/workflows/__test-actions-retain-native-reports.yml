@@ -1,0 +1,84 @@
+---
+name: Internal - Test retain-native-reports
+on:
+  workflow_call:
+permissions: {}
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: Arrange - Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Act - Verify staging validation
+        uses: hoverkraft-tech/ci-github-nodejs/actions/test@133df96fa31a002107174959beafa09808597051 # PR #624 (unreleased)
+        with:
+          working-directory: actions/retain-native-reports
+          engine: node:test
+          coverage: "true"
+          arguments: '["--test-coverage-exclude=**/tests/**","--test-coverage-include=*.cjs"]'
+  retain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: Arrange - Checkout report verification helpers
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Arrange - Write a native test result
+        id: fixture
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const fs = require('node:fs');
+            const path = require('node:path');
+            const directory = fs.mkdtempSync(path.join(process.env.RUNNER_TEMP, 'native-retention-fixture-'));
+            const file = path.join(directory, 'native.xml');
+            fs.writeFileSync(file, '<testsuite tests="1"><testcase name="retained native result"/></testsuite>');
+            core.setOutput('file', file);
+            core.setOutput('directory', directory);
+      - name: Act - Retain the selected native report
+        id: retain
+        uses: $/actions/retain-native-reports
+        with:
+          files: ${{ steps.fixture.outputs.file }}
+          definition: '{"name":"Native report retention
+            fixture","reports":[{"kind":"test","pattern":"native.xml"}]}'
+          outcome: success
+      - name: Arrange - Download retained evidence
+        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@26f3d6878844ec53849eec6ac75af8d14ea402e9 # 5.0.0
+        with:
+          artifact-ids: ${{ steps.retain.outputs.artifact-id }}
+          path: ${{ runner.temp }}/native-retention-artifacts
+      - name: Assert - Verify native bytes and successful preparation
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          EVIDENCE_DIRECTORY: ${{ runner.temp }}/native-retention-artifacts
+        with:
+          script: |
+            const assert = require('node:assert/strict');
+            const {PublishedReports} = require('./tests/helpers/published-reports.cjs');
+            const [report] = await new PublishedReports(context).read(1);
+            assert.equal(report.result.outcome, 'success');
+            assert.deepEqual(report.result.errors, []);
+            assert.deepEqual(report.files.map(file => require('node:path').basename(file)), ['1-native.xml']);
+            assert.match(report.text, /name="retained native result"/);
+      - name: Cleanup - Remove fixture and downloaded files
+        if: always()
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          DIRECTORY: ${{ steps.fixture.outputs.directory }}
+        with:
+          script: |
+            const path = require('node:path');
+            if (process.env.DIRECTORY) await io.rmRF(process.env.DIRECTORY);
+            await io.rmRF(path.join(process.env.RUNNER_TEMP, 'native-retention-artifacts'));

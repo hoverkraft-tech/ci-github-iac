@@ -10,6 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
+      actions: read
       contents: read
     steps:
       - name: Arrange - Checkout action sources
@@ -18,18 +19,18 @@ jobs:
           persist-credentials: false
       # jscpd:ignore-end
       - name: Act - Run ansible/test unit tests
-        uses: hoverkraft-tech/ci-github-nodejs/actions/test@98d91b1cc347efc64cd5fb20bc0ebc076acad114 # 3.1.0
+        uses: hoverkraft-tech/ci-github-nodejs/actions/test@133df96fa31a002107174959beafa09808597051 # PR #624 (unreleased)
         with:
           working-directory: actions/ansible/test
-          command: test:ci
-          coverage: ""
+          engine: node:test
+          coverage: "true"
+          arguments: '["--test-coverage-exclude=**/tests/**","--test-coverage-include=*.cjs"]'
   scenarios:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
       actions: read
       contents: read
-      pull-requests: write
     strategy:
       fail-fast: false
       matrix:
@@ -64,25 +65,45 @@ jobs:
           FIXTURE_RESULT: ${{ matrix.result }}
         with:
           ansible-requirements: tests/fixture/ansible/requirements.txt
-          python-version-file: ${{ matrix.mode == 'playbook' && 'tests/fixture/ansible/.python-version' || '' }}
-          ansible-config: ${{ matrix.mode == 'playbook' && 'tests/fixture/ansible/ansible.cfg' || '' }}
-          test-playbook: ${{ matrix.mode == 'playbook' && 'tests/fixture/ansible/valid.yml' || '' }}
-          collection: ${{ matrix.mode == 'sanity' && 'tests/fixture/ansible/ansible_collections/example/smoke' || '' }}
-          target-python-version: ${{ matrix.mode == 'sanity' && steps.fixture.outputs.python-version || '' }}
+          python-version-file: ${{ matrix.mode == 'playbook' &&
+            'tests/fixture/ansible/.python-version' || '' }}
+          ansible-config: ${{ matrix.mode == 'playbook' &&
+            'tests/fixture/ansible/ansible.cfg' || '' }}
+          test-playbook: ${{ matrix.mode == 'playbook' &&
+            'tests/fixture/ansible/valid.yml' || '' }}
+          collection: ${{ matrix.mode == 'sanity' &&
+            'tests/fixture/ansible/ansible_collections/example/smoke' || '' }}
+          target-python-version: ${{ matrix.mode == 'sanity' &&
+            steps.fixture.outputs.python-version || '' }}
           sanity-image: ${{ matrix.sanity-image || '' }}
-          report-name: Ansible tests - ${{ matrix.mode }} - ${{ matrix.result }}
+      - name: Arrange - Download scenarios native-artifacts-0 evidence
+        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@26f3d6878844ec53849eec6ac75af8d14ea402e9 # 5.0.0
+        with:
+          artifact-ids: ${{ steps.test.outputs.report-artifact-id }}
+          path: ${{ runner.temp }}/native-artifacts-0
+        if: ${{ !cancelled() }}
       - name: Assert - Verify check outcomes and native reports
+        id: verify-ansible-test-scenarios
         if: ${{ always() }}
         env:
+          EVIDENCE_DIRECTORY: ${{ runner.temp }}/native-artifacts-0
           EXPECTED: ${{ matrix.result }}
           OUTCOME: ${{ steps.test.outcome }}
+          NEGATIVE_ARTIFACT_IDS: ${{ steps.test.outcome == 'failure' &&
+            steps.test.outputs.report-artifact-id || '' }}
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
             const assert = require('node:assert/strict');
             const { PublishedReports } = require('./tests/helpers/published-reports.cjs');
-            const published = new PublishedReports(github, context);
+            const published = new PublishedReports(context);
             assert.equal(process.env.OUTCOME, process.env.EXPECTED);
-            const [report] = await published.read('ansible-reports-', 1);
+            const [report] = await published.read(1);
             assert.ok(report.files.every(file => file.endsWith('.xml')));
             assert.equal(/<(?:failure|error)\b/.test(report.text), process.env.EXPECTED === 'failure');
+            core.setOutput('negative-fixtures', process.env.NEGATIVE_ARTIFACT_IDS);
+      - name: Cleanup - Discard ansible-test scenarios negative results
+        if: steps.verify-ansible-test-scenarios.outputs.negative-fixtures != ''
+        uses: hoverkraft-tech/ci-github-common/actions/quality/discard-report-fixtures@26f3d6878844ec53849eec6ac75af8d14ea402e9 # 5.0.0
+        with:
+          artifact-ids: ${{ steps.verify-ansible-test-scenarios.outputs.negative-fixtures }}

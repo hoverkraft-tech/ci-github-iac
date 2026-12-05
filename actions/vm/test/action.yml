@@ -26,51 +26,45 @@
 # suites fail. Reports are collected after failed assertions; private guest test
 # files are then removed. Incomplete transfers are never published.
 #
-# ### Publish results
+# ### Retain results
 #
-# Each invocation publishes native JUnit plus a sanitized execution-status report
-# through Hoverkraft's report parser: job summary, annotations and, on eligible
-# pull requests, an updated comment. Use a distinct stable `report-name` for each
-# step and matrix scenario. Comments use `github.token` and require
-# `pull-requests: write`; fork PRs still receive summaries and artifacts.
-# Do not use `pull_request_target` to execute untrusted suites.
-#
-# Completed reports are retained as a unique GitHub artifact for seven days, even
-# after parser or comment failure. Raw command output and exceptions are excluded
-# from the execution-status report. Native Goss reports retain assertion details:
-# use synthetic expectations and never match or print credentials. Infrastructure
-# assertions produce test results, not application code coverage.
-#
-# See the [lifecycle example](../create/README.md#compose-the-vm-actions).
-# For consolidated comments, set `comment: false` and call the common `ci-reports`
-# workflow after all test jobs. Native report artifacts use the `ci-reports-` prefix
-# and the current run attempt, so earlier attempts cannot leak stale results.
+# Each invocation registers its expected native Goss JUnit report before testing,
+# then validates and retains it even after assertion failures. No synthetic test
+# case is added for execution status. VM cleanup stays with the caller.
+# Native assertion details are public: never match or print credentials.
+# Infrastructure assertions produce test results, not application code coverage.
+# Call common publish-ci-reports once after all test jobs. Producers need contents: read
+# and actions: read; comments and summaries belong to the reporting workflow.
+# Use a separate CI complete gate for all required jobs and reporting.
+# Never use pull_request_target to execute untrusted suites.
 ---
 name: VM - Test
-description: Validate VM state with Goss, publish summaries and PR comments, and upload JUnit results.
+description: Run vm tests and retain validated native evidence for consolidated
+  CI reporting.
 author: Hoverkraft
 branding:
   icon: check-circle
   color: purple
 inputs:
   vm:
-    description: VM reference returned by vm/create in the same job; works with either backend.
+    description: VM reference returned by vm/create in the same job; works with
+      either backend.
     required: true
   goss-file:
     description: Required checkout-relative Goss suite, including any referenced Goss files.
     required: true
   goss-vars:
-    description: Optional checkout-relative JSON or YAML variables file. Use values suitable for public reports.
+    description:
+      Optional checkout-relative JSON or YAML variables file. Use values
+      suitable for public reports.
     default: ""
   test-timeout-minutes:
     description: Combined Goss setup and execution timeout, from 1 to 40 minutes.
     default: "10"
-  report-name:
-    description: Summary and PR comment title. Use a distinct stable name for each test step and matrix scenario.
-    default: VM test results
-  comment:
-    description: Publish an individual PR comment. Set false when using the shared ci-reports workflow; summaries, annotations and artifacts remain enabled.
-    default: "true"
+outputs:
+  report-artifact-id:
+    description: Native result artifact ID, discovered automatically by ci-reports.
+    value: ${{ steps.reports.outputs.artifact-id }}
 runs:
   using: composite
   steps:
@@ -96,9 +90,8 @@ runs:
             try {
               await assertions.run(new Guest(process.env.VM_DIRECTORY, { exec }), { exec, io });
             } finally {
-              if (assertions.report || assertions.reportFiles?.length)
+              if (assertions.reportFiles?.length)
                 core.setOutput("id", assertions.id);
-              if (assertions.report) core.setOutput("report", assertions.report);
               if (assertions.reportFiles?.length)
                 core.setOutput("report-files", assertions.reportFiles.join("\n"));
             }
@@ -106,34 +99,11 @@ runs:
             core.setFailed("Goss assertions or report collection failed. Inspect the available reports.");
           }
 
-    - name: Parse test reports
-      if: ${{ always() && (steps.test.outputs.report-files != '' || steps.test.outputs.report != '') }}
-      id: parse-test-reports
-      uses: hoverkraft-tech/ci-github-common/actions/quality/parse-ci-reports@d606f77fad305ef07dfde3db5270f5e324019c97 # 4.2.4
+    - name: Retain VM native evidence
+      id: reports
+      if: ${{ !cancelled() }}
+      uses: $/actions/retain-native-reports
       with:
-        report-name: ${{ inputs.report-name }}
-        report-paths: |
-          ${{ steps.test.outputs.report }}
-          ${{ steps.test.outputs.report-files }}
-        output-format: summary,markdown,annotations
-
-    - name: Add test PR comment
-      if: >-
-        ${{ always() && inputs.comment == 'true' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && steps.parse-test-reports.outputs.markdown != '' }}
-      uses: hoverkraft-tech/ci-github-common/actions/create-or-update-comment@d606f77fad305ef07dfde3db5270f5e324019c97 # 4.2.4
-      with:
-        title: ${{ inputs.report-name }}
-        body: ${{ steps.parse-test-reports.outputs.markdown }}
-        token: ${{ github.token }}
-
-    - name: Upload test reports
-      if: ${{ always() && (steps.test.outputs.report-files != '' || steps.test.outputs.report != '') }}
-      id: upload
-      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-      with:
-        name: ci-reports-${{ github.run_attempt }}-${{ github.job }}-${{ steps.test.outputs.id }}
-        path: |
-          ${{ steps.test.outputs.report }}
-          ${{ steps.test.outputs.report-files }}
-        if-no-files-found: error
-        retention-days: 7
+        outcome: ${{ steps.test.outcome == 'success' && 'success' || 'failure' }}
+        files: ${{ steps.test.outputs.report-files }}
+        definition: '{"name":"VM tests","reports":[{"kind":"test","pattern":"*.xml"}]}'

@@ -58,7 +58,7 @@ checksum aligned with `tests/fixture/lima.yml`.
 The Lima version is maintained in `actions/vm/create/action.yml`.
 Keep the token scoped to this repository and the repository configuration in
 `.github/renovate.json`. Dependabot owns Actions, Dockerfile, Python and action
-test-package updates. Its npm directory glob `/actions/*/*` matches the action
+test-package updates. Its npm directory globs `/actions/*` and `/actions/*/*` match the action
 package layout used by `make test`;
 Renovate owns Lima, Goss, the documentation image and the action `.node-version`
 files, grouping Node.js runtime updates in one pull request.
@@ -74,11 +74,12 @@ action-test workflows for actual
 VM behavior. PR CI verifies action outcomes across successful assertions, failed
 assertions and failed startup, without a consumer Makefile. It repeats tests on
 the same guest to verify independent reports, collects native Goss JUnit
-after assertion failures, and verifies action-owned parsing, summaries and
-artifact uploads. PR comments reuse stable titles; fork and Dependabot runs skip
-comments. Tests inspect native report files and GitHub artifacts directly, and
-check published summaries through PR comments when comments are enabled.
-Consumer workflows grant comment permissions and always schedule cleanup.
+after assertion failures, and verifies native byte preservation and the common
+recording contract. The dedicated test workflows download result artifacts through
+the shared action and check native content, checksums and private-data exclusion.
+Verified negative fixture artifacts are deleted by the test harness before the
+outer reporting job, so expected fixture failures do not become real CI findings.
+Consumers always schedule infrastructure cleanup.
 Hosted scenarios are the primary checks for public action behavior. Unit tests
 call action modules directly where they add distinct coverage:
 input boundaries, process ownership, failed rollback or deletion, corrupted
@@ -99,17 +100,22 @@ Each action owns a private `package.json`, lockfile, `.node-version` and `tests/
 directory. Development dependencies supply the same Toolkit helpers injected by
 the pinned GitHub Script action; production scripts receive them from the caller.
 For example, run `npm --prefix actions/vm/create ci` followed by
-`npm --prefix actions/vm/create test` for creation tests. Hosted unit jobs run
-`npm run test:ci`: the `pretest:ci` hook creates the
-coverage directory, then Node.js writes console results and `coverage/lcov.info`.
-Generated coverage files are gitignored. `make test` discovers the action packages,
-installs their locked test dependencies and runs each suite, stopping on failure.
+`npm --prefix actions/vm/create test` for creation tests. Hosted unit jobs use
+the Node test action's `node:test` preset, which configures native results and
+coverage. Native arguments preserve each suite's coverage scope.
+Generated coverage files are gitignored. `make setup` installs locked action
+dependencies; `make test` runs each suite and stops on failure. `make build` runs
+available build scripts. `make ci` installs, tests, checks generated distributions
+when present and lints without applying fixes. Keep fixes in `make lint-fix`.
 Keep reusable test helpers in `tests/helpers/` and synthetic inputs in
 `tests/fixture/`. Keep single-use setup beside its tests; avoid adding test harnesses
 that parse action YAML or emulate the GitHub Script runtime. The public actions require no npm installation
 in consumer workflows.
 
 `__shared-ci.yml` runs the dedicated workflows:
+
+`__test-actions-retain-native-reports.yml` verifies the shared retention action
+through its entrypoint and checks the actual retained native artifact.
 
 | Workflow in `.github/workflows/`           | Action                  | Coverage                                                                            |
 | ------------------------------------------ | ----------------------- | ----------------------------------------------------------------------------------- |
@@ -156,7 +162,8 @@ gh workflow run __release.yml --ref main
 ```
 
 The release job authenticates with `CI_BOT_APP_CLIENT_ID` and
-`CI_BOT_APP_PRIVATE_KEY`; `OPENAI_API_KEY` supplies release-summary generation.
+`CI_BOT_APP_PRIVATE_KEY`; `CHANGELOG_SUMMARY` supplies the JSON provider
+configuration for release-summary generation.
 These values can be provided through organization variables and secrets. The app needs repository
 contents write and pull request read permissions for publication. Its token allows
 the resulting tag push to trigger main CI.
@@ -288,3 +295,28 @@ Reuse official setup and native execution, keeping only this reporting gap here.
 
 Renovate maintains the fixture's `.opentofu-version` and the adapter's Node version;
 Dependabot maintains the upstream setup Action. Generate its reference with `make docs`.
+
+## CI reporting ownership
+
+The VM, Ansible, Molecule and OpenTofu test actions register promised reports
+before execution and finalize them through common `record-ci-reports`. Only
+native outcomes are counted; execution and cleanup status stay on the producer.
+No action posts its own CI comment or generic summary. Upstream Ansible sanity
+keeps its own tool summary, while common owns the consolidated evidence view.
+
+One outer `ci-reports` publishes all evidence. A separate required `CI complete`
+job uses common `check-jobs`, requiring every producer and reporting to succeed.
+Native test failures can be reported successfully while the gate remains red.
+No report-plan output or coverage inventory is forwarded between callers.
+
+The `actions/retain-native-reports` action owns `native-reports.cjs` and its
+validation tests. It stages only regular
+XML files into fresh recorder storage. It never retains environment directories,
+VM state, secrets or raw command logs. Each action keeps resource cleanup in its
+existing lifecycle, including after execution and reporting failures.
+
+Shared VM command and workspace helpers are measured by `vm/create`; runtime
+ownership and cleanup are measured by `vm/destroy`. The native report staging
+helper is measured by its owning `retain-native-reports` action. Other suites still test shared behavior without
+submitting overlapping primary coverage for those same files. Explicit exclusions
+keep maintained code in action directories named `test` measurable on Node 24.

@@ -1,0 +1,54 @@
+# IaC producers use this action to stage native XML in fresh report storage.
+# The common reporting workflow owns consolidated publication.
+name: Retain native IaC reports
+description: Stage only bounded native XML files and finalize the common report contract.
+author: Hoverkraft
+branding:
+  icon: file-text
+  color: blue
+inputs:
+  files:
+    description: Newline-separated native report paths selected by the producer.
+    required: true
+  outcome:
+    description: Producer execution outcome.
+    required: true
+  definition:
+    description: JSON report definition provided by the producer.
+    required: true
+outputs:
+  artifact-id:
+    description: Retained native result artifact.
+    value: ${{ steps.reports.outputs.artifact-id }}
+runs:
+  using: composite
+  steps:
+    - id: stage
+      uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        NATIVE_REPORTS: ${{ inputs.files }}
+      with:
+        script: |
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const { stageNativeReports } = require(path.resolve(process.env.ACTION_PATH, 'native-reports.cjs'));
+          const directory = fs.mkdtempSync(path.join(process.env.RUNNER_TEMP, 'iac-reports-'));
+          core.setOutput('directory', directory);
+          stageNativeReports(process.env.NATIVE_REPORTS.split(/\r?\n/).filter(Boolean), directory);
+    - id: reports
+      if: ${{ !cancelled() }}
+      uses: hoverkraft-tech/ci-github-common/actions/quality/prepare-ci-reports@26f3d6878844ec53849eec6ac75af8d14ea402e9 # 5.0.0
+      with:
+        definition: ${{ inputs.definition }}
+        directory: ${{ steps.stage.outputs.directory }}
+        outcome:
+          ${{ inputs.outcome == 'success' && steps.stage.outcome == 'success' &&
+          'success' || 'failure' }}
+    - name: Clean retained report staging
+      if: ${{ always() && steps.stage.outputs.directory != '' }}
+      uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+      env:
+        REPORT_DIRECTORY: ${{ steps.stage.outputs.directory }}
+      with:
+        script: await io.rmRF(process.env.REPORT_DIRECTORY);

@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { suite, test } from "node:test";
-import { GuestReports } from "../reports.cjs";
-import { GuestAssertions } from "../assertions.cjs";
 import * as exec from "@actions/exec";
 import * as io from "@actions/io";
+import { GuestAssertions } from "../assertions.cjs";
+import { GuestReports } from "../reports.cjs";
 
 async function fixture(t) {
 	const directory = fs.mkdtempSync("/tmp/report-test-");
@@ -75,9 +75,7 @@ suite("vm/test - report safety", () => {
 		assert.equal(fs.existsSync(guest), false);
 		assert.equal(assertions.reportFiles.length, 1);
 		assert.equal(fs.readFileSync(assertions.reportFiles[0], "utf8"), xml);
-		const status = fs.readFileSync(assertions.report, "utf8");
-		assert.match(status, /failures="1"/);
-		assert.equal(status.includes("synthetic-private-output"), false);
+		assert.equal(xml.includes("synthetic-private-output"), false);
 		assert.equal(
 			fs.existsSync(path.join(directory, "guest/private.txt")),
 			false,
@@ -89,7 +87,6 @@ suite("vm/test - report safety", () => {
 		"partial-transfer",
 		"cleanup",
 		"empty-suite",
-		"report-write",
 	]) {
 		test(`${failure} fails without publishing incomplete results`, async (t) => {
 			// Arrange
@@ -115,31 +112,14 @@ suite("vm/test - report safety", () => {
 					throw new Error("cleanup failed");
 				return execute(args);
 			});
-			if (failure === "report-write") {
-				const write = fs.writeFileSync;
-				t.mock.method(fs, "writeFileSync", (file, ...args) => {
-					if (file.endsWith("e2e.junit.xml")) {
-						write(file, "partial");
-						throw new Error("write failed");
-					}
-					return write(file, ...args);
-				});
-			}
 			// Act
 			const run = () => assertions.run(vm, { exec, io });
 			// Assert
 			await assert.rejects(run);
 			assert.equal(
 				assertions.reportFiles.length,
-				["cleanup", "report-write"].includes(failure) ? 1 : 0,
+				failure === "cleanup" ? 1 : 0,
 			);
-			if (failure === "report-write")
-				assert.equal(assertions.report, undefined);
-			else
-				assert.match(
-					fs.readFileSync(assertions.report, "utf8"),
-					/failures="1"/,
-				);
 			assert.equal(fs.existsSync(guest), failure === "cleanup");
 		});
 	}

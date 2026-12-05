@@ -47,7 +47,6 @@ After checkout, supply your VM configuration and a
   with:
     vm: ${{ steps.vm.outputs.vm }}
     goss-file: tests/goss.yaml
-    report-name: Infrastructure VM tests
 - name: Destroy VM
   if: ${{ always() && steps.vm.outputs.vm != '' }}
   uses: hoverkraft-tech/ci-github-iac/actions/vm/destroy@<same-reviewed-full-commit-sha>
@@ -61,9 +60,9 @@ check deployment, idempotence and reboot against the same VM.
 Reference the creation step's `name` and `ssh-config` outputs in that scenario's
 inventory; Molecule's target and sequence are configured by the scenario.
 
-Default GitHub reporting needs `pull-requests: write` for PR comments. Other
-reporting modes and permissions are documented by `vm/test`. The maintained
-[VM test workflow](../../../.github/workflows/__test-actions-vm-test.yml) also
+Call common `ci-reports` once after all producers to publish the consolidated
+report, then use a separate `CI complete` gate. Producers need `actions: read`.
+The maintained [VM test workflow](../../../.github/workflows/__test-actions-vm-test.yml) also
 covers failures and repeated tests. No consumer Makefile is required.
 
 ### Runner and configuration
