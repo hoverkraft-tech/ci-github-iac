@@ -8,8 +8,7 @@
 		"node": ">=24.8.0"
 	},
 	"scripts": {
-		"test": "node --test",
-		"test:ci": "node --test-coverage-exclude='**/tests/**' --test-coverage-include='*.cjs' --test-reporter=junit --test-reporter-destination=\"$CI_REPORTS_DIR/junit.xml\" $(test \"$CI_TEST_COVERAGE\" = true && printf %s --experimental-test-coverage) --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=\"$CI_REPORTS_DIR/lcov.info\" --test"
+		"test": "node --test"
 	},
 	"devDependencies": {
 		"@actions/glob": "0.7.0"

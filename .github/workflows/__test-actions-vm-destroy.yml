@@ -19,11 +19,12 @@ jobs:
           persist-credentials: false
       # jscpd:ignore-end
       - name: Act - Run vm/destroy unit tests
-        uses: hoverkraft-tech/ci-github-nodejs/actions/test@a52b36c38477c7e8419c6e8ac582bc51df906228 # PR #624 (unreleased)
+        uses: hoverkraft-tech/ci-github-nodejs/actions/test@133df96fa31a002107174959beafa09808597051 # PR #624 (unreleased)
         with:
           working-directory: actions/vm/destroy
-          command: test:ci
+          engine: node:test
           coverage: "true"
+          arguments: '["--test-coverage-exclude=**/tests/**","--test-coverage-include=../_internal/runtime.cjs"]'
   deletion:
     runs-on: ubuntu-latest
     timeout-minutes: 20
