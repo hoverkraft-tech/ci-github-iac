@@ -1,0 +1,62 @@
+---
+name: Internal - CI checks
+
+on:
+  workflow_call:
+    outputs:
+      job-results:
+        description: Every check result, supplied automatically by GitHub.
+        value: ${{ toJSON(jobs) }}
+
+permissions: {}
+
+jobs:
+  linter:
+    uses: hoverkraft-tech/ci-github-common/.github/workflows/linter.yml@ab5ca248ec48a35ec4dff02cb46bfab11b04acf1 # 6.0.1
+    with:
+      linter-env: |
+        FILTER_REGEX_EXCLUDE=/(\.cache|\.reports)/
+    permissions:
+      actions: read
+      contents: read
+      issues: write
+      packages: read
+      pull-requests: write
+      security-events: write
+      statuses: write
+  test-vm-create:
+    permissions:
+      actions: read
+      contents: read
+    uses: $/.github/workflows/__test-actions-vm-create.yml
+  test-vm-test:
+    permissions:
+      actions: read
+      contents: read
+    uses: $/.github/workflows/__test-actions-vm-test.yml
+  test-vm-destroy:
+    permissions:
+      actions: read
+      contents: read
+    uses: $/.github/workflows/__test-actions-vm-destroy.yml
+  test-ansible:
+    permissions:
+      actions: read
+      contents: read
+    uses: $/.github/workflows/__test-actions-ansible-test.yml
+  test-molecule:
+    permissions:
+      actions: read
+      contents: read
+    uses: $/.github/workflows/__test-actions-ansible-test-molecule.yml
+  test-opentofu:
+    permissions:
+      actions: read
+      contents: read
+    uses: $/.github/workflows/__test-actions-opentofu-test.yml
+
+  test-retain-native-reports:
+    permissions:
+      actions: read
+      contents: read
+    uses: $/.github/workflows/__test-actions-retain-native-reports.yml

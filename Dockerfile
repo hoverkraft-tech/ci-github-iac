@@ -1,4 +1,4 @@
-FROM ghcr.io/hoverkraft-tech/docker-base-images/super-linter:2.0.1@sha256:7fbeb0e47711e939db09027b64d2b4f405dd271dad056fe42dc05ac15a6ddab0
+FROM ghcr.io/hoverkraft-tech/docker-base-images/super-linter:2.1.0@sha256:b808b89acf33518813e8efd088cde5f3d9ddf62bbccd14d6bd0124380361d33c
 
 HEALTHCHECK --interval=5m --timeout=10s CMD ["/bin/sh", "-c", "test -d /github/home"]
 

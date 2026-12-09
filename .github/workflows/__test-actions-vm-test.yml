@@ -19,7 +19,7 @@ jobs:
           persist-credentials: false
       # jscpd:ignore-end
       - name: Act - Run vm/test unit tests
-        uses: hoverkraft-tech/ci-github-nodejs/actions/test@133df96fa31a002107174959beafa09808597051 # PR #624 (unreleased)
+        uses: hoverkraft-tech/ci-github-nodejs/actions/test@95420be2b4dc2e832b3e754d8b3779309a4259b2 # 4.0.0
         with:
           working-directory: actions/vm/test
           engine: node:test
@@ -77,7 +77,7 @@ jobs:
           goss-vars: tests/fixture/goss/vars.json
           test-timeout-minutes: 1
       - name: Arrange - Download guest native-artifacts-0 evidence
-        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@26f3d6878844ec53849eec6ac75af8d14ea402e9 # 5.0.0
+        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@ab5ca248ec48a35ec4dff02cb46bfab11b04acf1 # 6.0.1
         with:
           artifact-ids: ${{ steps.valid.outputs.report-artifact-id }}
           path: ${{ runner.temp }}/native-artifacts-0
@@ -127,7 +127,7 @@ jobs:
           goss-vars: tests/fixture/goss/vars.json
           test-timeout-minutes: 1
       - name: Arrange - Download guest native-artifacts-1 evidence
-        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@26f3d6878844ec53849eec6ac75af8d14ea402e9 # 5.0.0
+        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@ab5ca248ec48a35ec4dff02cb46bfab11b04acf1 # 6.0.1
         with:
           artifact-ids: ${{ steps.valid.outputs.report-artifact-id }},${{
             steps.invalid.outputs.report-artifact-id }},${{
@@ -162,7 +162,7 @@ jobs:
             core.setOutput('negative-fixtures', process.env.NEGATIVE_ARTIFACT_IDS);
       - name: Cleanup - Discard vm-test guest negative results
         if: steps.verify-vm-test-guest.outputs.negative-fixtures != ''
-        uses: hoverkraft-tech/ci-github-common/actions/quality/discard-report-fixtures@26f3d6878844ec53849eec6ac75af8d14ea402e9 # 5.0.0
+        uses: hoverkraft-tech/ci-github-common/actions/quality/discard-report-fixtures@ab5ca248ec48a35ec4dff02cb46bfab11b04acf1 # 6.0.1
         with:
           artifact-ids: ${{ steps.verify-vm-test-guest.outputs.negative-fixtures }}
       - name: Cleanup - Destroy VM

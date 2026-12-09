@@ -1,6 +1,6 @@
 # Contributing
 
-Use the [common commit process](https://github.com/hoverkraft-tech/ci-github-common/blob/9e235e87e1da898e33689b346590dfc69b45b0a6/docs/usage/commits.md)
+Use the [common commit process](https://github.com/hoverkraft-tech/ci-github-common/blob/ab5ca248ec48a35ec4dff02cb46bfab11b04acf1/docs/usage/commits.md)
 for commit messages, PR titles and dependency updates.
 
 ## Make and workflow conventions
@@ -15,15 +15,15 @@ the command before linting.
 `make help` lists commands. `make lint-fix` applies supported automatic fixes;
 `make lint docs/` limits linting to matching paths. Positional filters are accepted
 only for lint commands; unknown standalone targets still fail. `make ci` runs
-`lint-fix` and unit tests locally. VM integration tests run in hosted action-test workflows.
+dependency installation, unit tests, distribution checks and linting without applying fixes. VM integration tests run in hosted action-test workflows.
 
-Internal `__main-ci.yml` and `__pull-request-ci.yml` call `__shared-ci.yml`.
+Internal `__main-ci.yml` and `__pull-request-ci.yml` call `__shared-ci.yml`, which runs `__checks.yml`, publishes its reports and checks completion.
 Main supports branch and tag pushes and manual runs; PR CI also supports merge queues. Both
 cancel superseded runs for the same workflow and ref. Each public action has a
 dedicated test workflow, with backend and scenario variants inside it. Other actions
 provide fixture setup or cleanup; assertions verify the action named by the workflow.
 Consumers compose the same actions in their VM jobs.
-Use `test-action-` caller IDs in `__shared-ci.yml`, following ci-github-common.
+Use `test-action-` caller IDs in `__checks.yml`, following ci-github-common.
 Keep additional JavaScript unit checks in the owning action's workflow through
 `ci-github-nodejs/actions/test`, using the action's directory as `working-directory`,
 alongside its integration scenarios. Shared CI
@@ -112,7 +112,7 @@ Keep reusable test helpers in `tests/helpers/` and synthetic inputs in
 that parse action YAML or emulate the GitHub Script runtime. The public actions require no npm installation
 in consumer workflows.
 
-`__shared-ci.yml` runs the dedicated workflows:
+`__checks.yml` runs the dedicated workflows and exposes all job results automatically:
 
 `__test-actions-retain-native-reports.yml` verifies the shared retention action
 through its entrypoint and checks the actual retained native artifact.
