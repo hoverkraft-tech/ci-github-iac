@@ -7,11 +7,8 @@ on:
 permissions: {}
 
 jobs:
-  linter:
-    uses: hoverkraft-tech/ci-github-common/.github/workflows/linter.yml@d606f77fad305ef07dfde3db5270f5e324019c97 # 4.2.4
-    with:
-      linter-env: |
-        FILTER_REGEX_EXCLUDE=/(\.cache|\.reports)/
+  checks:
+    uses: $/.github/workflows/__checks.yml
     permissions:
       actions: read
       contents: read
@@ -20,35 +17,26 @@ jobs:
       pull-requests: write
       security-events: write
       statuses: write
-  test-action-vm-create:
-    permissions:
-      contents: read
-    uses: $/.github/workflows/__test-actions-vm-create.yml
-  test-action-vm-test:
-    permissions:
-      actions: read
-      contents: read
-      pull-requests: write
-    uses: $/.github/workflows/__test-actions-vm-test.yml
-  test-action-vm-destroy:
-    permissions:
-      contents: read
-    uses: $/.github/workflows/__test-actions-vm-destroy.yml
-  test-action-ansible-test:
+
+  reports:
+    if: always()
+    needs: checks
+    uses: hoverkraft-tech/ci-github-common/.github/workflows/publish-ci-reports.yml@ab5ca248ec48a35ec4dff02cb46bfab11b04acf1 # 6.0.1
     permissions:
       actions: read
       contents: read
       pull-requests: write
-    uses: $/.github/workflows/__test-actions-ansible-test.yml
-  test-action-ansible-test-molecule:
-    permissions:
-      actions: read
-      contents: read
-      pull-requests: write
-    uses: $/.github/workflows/__test-actions-ansible-test-molecule.yml
-  test-action-opentofu-test:
-    permissions:
-      actions: read
-      contents: read
-      pull-requests: write
-    uses: $/.github/workflows/__test-actions-opentofu-test.yml
+      code-quality: write
+      id-token: write
+      security-events: write
+    with:
+      job-results: ${{ needs.checks.outputs.job-results || toJSON(needs) }}
+
+  complete:
+    name: CI complete
+    if: always()
+    needs: [checks, reports]
+    uses: hoverkraft-tech/ci-github-common/.github/workflows/check-jobs.yml@ab5ca248ec48a35ec4dff02cb46bfab11b04acf1 # 6.0.1
+    permissions: {}
+    with:
+      job-results: ${{ toJSON(needs) }}

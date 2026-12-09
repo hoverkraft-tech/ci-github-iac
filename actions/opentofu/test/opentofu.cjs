@@ -44,15 +44,6 @@ class OpenTofuReport {
 			summary.passed > 0 &&
 			summary.failed === 0 &&
 			summary.errored === 0;
-		if (
-			!passed &&
-			!cases.some((item) => ["fail", "error"].includes(item.status))
-		)
-			cases.push({
-				file: "OpenTofu",
-				name: "execution-and-cleanup",
-				status: "error",
-			});
 		return new OpenTofuReport(cases, passed);
 	}
 
@@ -135,10 +126,12 @@ class OpenTofuTests {
 				code,
 			);
 		} catch {
-			result = new OpenTofuReport([
-				{ file: "OpenTofu", name: "execution-and-reporting", status: "error" },
-			]);
+			this.core.setFailed(
+				"OpenTofu initialization or native report collection failed.",
+			);
+			return;
 		}
+
 		const report = path.join(reports, "opentofu.junit.xml");
 		fs.writeFileSync(report, result.xml, { mode: 0o600, flag: "wx" });
 		this.core.setOutput("report", report);

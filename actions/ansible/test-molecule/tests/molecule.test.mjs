@@ -1,12 +1,12 @@
-import { suite, test } from "node:test";
-import { MoleculeInputs } from "../inputs.cjs";
-import { MoleculeScenario } from "../molecule.cjs";
-import fs from "node:fs";
-import path from "node:path";
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import os from "node:os";
+import path from "node:path";
+import { suite, test } from "node:test";
 import * as execToolkit from "@actions/exec";
 import * as glob from "@actions/glob";
+import { MoleculeInputs } from "../inputs.cjs";
+import { MoleculeScenario } from "../molecule.cjs";
 
 // Copy the ESM namespace so tests can mock the injected helper.
 const exec = { ...execToolkit };
@@ -192,10 +192,7 @@ suite("ansible/test-molecule", () => {
 			"--scenario-name",
 			"default",
 		]);
-		assert.match(
-			fs.readFileSync(path.join(directory, "scenario.xml"), "utf8"),
-			/failures="1"/,
-		);
+		assert.equal(fs.existsSync(path.join(directory, "scenario.xml")), false);
 	});
 
 	test("Molecule cannot succeed with empty or redirected native assertions", async (t) => {
