@@ -100,9 +100,10 @@ Each action owns a private `package.json`, lockfile, `.node-version` and `tests/
 directory. Development dependencies supply the same Toolkit helpers injected by
 the pinned GitHub Script action; production scripts receive them from the caller.
 For example, run `npm --prefix actions/vm/create ci` followed by
-`npm --prefix actions/vm/create test` for creation tests. Hosted unit jobs use
-the Node test action's `node:test` preset, which configures native results and
-coverage. Native arguments preserve each suite's coverage scope.
+`npm --prefix actions/vm/create test` for creation tests. Use
+`npm --prefix actions/vm/create run test:watch` while editing. Hosted unit jobs
+detect the `node:test` preset from the package's `test` script. Keep the suite's
+coverage patterns there. The preset supplies reporters and output paths.
 Generated coverage files are gitignored. `make setup` installs locked action
 dependencies; `make test` runs each suite and stops on failure. `make build` runs
 available build scripts. `make ci` installs, tests, checks generated distributions

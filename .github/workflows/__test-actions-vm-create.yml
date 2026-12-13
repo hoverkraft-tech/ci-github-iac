@@ -22,9 +22,6 @@ jobs:
         uses: hoverkraft-tech/ci-github-nodejs/actions/test@95420be2b4dc2e832b3e754d8b3779309a4259b2 # 4.0.0
         with:
           working-directory: actions/vm/create
-          engine: node:test
-          coverage: "true"
-          arguments: '["--test-coverage-exclude=**/tests/**","--test-coverage-include=*.cjs","--test-coverage-include=../_internal/command.cjs","--test-coverage-include=../_internal/workspace.cjs"]'
   startup:
     runs-on: ubuntu-latest
     timeout-minutes: 20
