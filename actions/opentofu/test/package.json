@@ -1,6 +1,5 @@
 {
 	"name": "opentofu-test-tests",
-	"version": "0.0.0",
 	"private": true,
 	"description": "Focused report validation tests for the opentofu/test action",
 	"type": "commonjs",

@@ -1,6 +1,5 @@
 {
 	"name": "ansible-test-tests",
-	"version": "0.0.0",
 	"private": true,
 	"description": "Unit tests for the ansible/test action",
 	"type": "commonjs",

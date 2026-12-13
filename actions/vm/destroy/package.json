@@ -1,6 +1,5 @@
 {
 	"name": "vm-destroy-tests",
-	"version": "0.0.0",
 	"private": true,
 	"description": "Unit tests for the vm/destroy action",
 	"type": "commonjs",
