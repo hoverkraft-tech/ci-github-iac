@@ -104,12 +104,10 @@ For example, run `npm --prefix actions/vm/create ci` followed by
 `npm --prefix actions/vm/create run test:watch` while editing. Hosted unit jobs
 detect the `node:test` preset from the package's `test` script. Keep the suite's
 coverage patterns there. The preset supplies reporters and output paths.
-Generated coverage files are gitignored. `make setup` installs locked action
-dependencies; `make test` runs each suite and stops on failure. `make ci` installs dependencies,
-runs the tests and lints the repository. Run `make deps-audit` to audit the lockfiles.
-CodeQL scans Actions and JavaScript once per workflow run. Until the repository
-dependency graph is enabled, CI runs the same `make deps-audit` check across
-the action lockfiles.
+Generated coverage files are gitignored. Run `make ci` locally to install locked
+dependencies, audit each action lockfile, run the tests and lint the repository.
+Use `make deps-audit` for the lockfile checks alone. CodeQL scans Actions and
+JavaScript once per workflow run.
 
 Keep reusable test helpers in `tests/helpers/` and synthetic inputs in
 `tests/fixture/`. Keep single-use setup beside its tests; avoid adding test harnesses
@@ -206,7 +204,7 @@ Await helper calls so failures reach the action before it publishes outputs.
 Keep Node filesystem APIs for private temporary directories, permissions, ownership,
 exclusive writes/copies and atomic report publication. `io.cp` with `force: false`
 silently skips existing files; it cannot replace a copy that must fail on collision.
-Ansible and Molecule use [Node directory entries](docs/development/adr/0004-ansible-report-discovery.md)
+Ansible and Molecule use [Node directory entries](docs/development/adr/0003-consolidated-native-ci-reports.md#ansible-and-molecule-report-discovery)
 to select regular XML files directly inside the report directory.
 VM report collection selects only the native `goss.xml` regular file.
 VM commands use GNU `timeout` through `exec.exec`, with silent, bounded output

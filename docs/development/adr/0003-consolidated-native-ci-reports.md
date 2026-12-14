@@ -7,32 +7,42 @@ status reports in [ADR 0002](0002-infrastructure-test-actions.md).
 
 ## Decision
 
-Test actions own execution, native result validation and safe retention. They
-register expected evidence before executing tests and finalize it through common
-`record-ci-reports`, including after failures. The shared staging helper retains
-only bounded regular XML files; runtime state, environments and logs stay private.
+Test actions run the tools and validate their native results. The shared
+[retention action](../../../actions/retain-native-reports/README.md) stages
+regular XML files and passes them to Common's `prepare-ci-reports`, including
+after test failures. Runtime state, environments and raw logs stay private.
 
-One outer common `ci-reports` workflow publishes annotations, summaries and the
-consolidated comment. Its success means reporting succeeded. A separate
-`CI complete` gate requires all producers and reporting to succeed, including VM
-cleanup. Workflows continue to own VM lifetime and unconditional destruction.
+The caller runs [publish-ci-reports](https://github.com/hoverkraft-tech/ci-github-common/blob/7.0.1/.github/workflows/publish-ci-reports.md#consumer-workflow)
+once to publish annotations, a summary and one PR comment. A separate
+`CI complete` job uses `check-jobs` to require successful producers, reporting
+and VM cleanup. Workflows own VM lifetime and unconditional destruction.
+Command and cleanup failures fail their jobs without adding synthetic JUnit tests.
 
-Remove `comment` and `report-name` inputs and export `report-artifact-id` for
-inspection. Ordinary consumers need no artifact inventory. Stop inventing JUnit
-test cases for command execution or cleanup; those failures remain action failures.
-Native assertion counts now describe actual tests only.
+### Ansible and Molecule report discovery
+
+The amendment proposed on 2026-12-14 replaces the Ansible file selection rule
+in [ADR 0002](0002-infrastructure-test-actions.md).
+
+Both actions read one validated directory with Node's `readdir` and
+`withFileTypes`. They select regular files ending in `.xml` directly inside it.
+Directory names are literal, including glob characters. Nested paths, directories
+and symbolic links are excluded. Ownership, path, collision and assertion checks
+still apply.
+
+At the time of the proposal, `@actions/glob` 0.7.0 relied on `minimatch` 10,
+affected by [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249)
+and [GHSA-c859-jr93-m5j4](https://github.com/advisories/GHSA-c859-jr93-m5j4).
+An override to 11.0.13 broke the helper's `matchOne` call in the Ansible tests.
+Reading directory entries directly removes that dependency in tests and on runners.
 
 ## Consequences
 
-This requires a breaking release. Consumers remove per-action reporting options
-and add one outer reporting call and completion gate. Producers need read access
-to Actions and contents; publication permissions belong to the reporting job.
+This requires a breaking release. Consumers remove the `comment` and
+`report-name` inputs and add one reporting job and one completion check.
+The `report-artifact-id` output supports inspection. Report discovery requires
+no artifact inventory. Producers need read access to Actions and contents.
+Only the reporting job needs publication permissions.
 
-Hosted action tests inspect retained bytes and native outcomes. Only after their
-assertions succeed may tests delete their own deliberately failing fixture results
-and registrations, so those fixtures do not become real consolidated CI findings.
-
-The [common reporting contract](https://github.com/hoverkraft-tech/ci-github-common/blob/feat/native-github-coverage/docs/usage/ci-reports.md)
-owns formats, discovery and publisher behavior. Common is released first, followed
-by the language provider and this migration; candidate pins are replaced with
-released SHAs before merging.
+Hosted action tests inspect retained bytes and native outcomes before discarding
+deliberately failing fixture results. This keeps fixture failures out of the
+consolidated report without hiding failed assertions.

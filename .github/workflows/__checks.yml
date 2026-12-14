@@ -16,23 +16,12 @@ jobs:
     uses: hoverkraft-tech/ci-github-common/.github/workflows/linter.yml@d851f5469b2817379e43e1f56e4a771ef9f1114e # 7.0.1
     with:
       codeql-languages: '["actions", "javascript-typescript"]'
-      linter-env: |
-        FILTER_REGEX_EXCLUDE=/(\.cache|\.reports)/
     permissions:
       actions: read
       contents: read
       packages: read
       security-events: write
       statuses: write
-
-  # GitHub dependency review requires the repository dependency graph.
-  audit-dependencies:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - uses: hoverkraft-tech/ci-github-common/actions/checkout@d851f5469b2817379e43e1f56e4a771ef9f1114e # 7.0.1
-      - run: make deps-audit
 
   test-action-vm-create:
     permissions:

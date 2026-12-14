@@ -52,6 +52,7 @@ deps-audit: ## Check action dependencies without changing lockfiles
 
 ci: ## Install dependencies and run checks without applying fixes
 	$(MAKE) setup
+	$(MAKE) deps-audit
 	$(MAKE) test
 	$(MAKE) lint
 
@@ -73,7 +74,6 @@ define run_linter
 		-e IGNORE_GITIGNORED_FILES=true \
 		-e USE_FIND_ALGORITHM=false \
 		-e FILTER_REGEX_INCLUDE="$(filter-out $@,$(MAKECMDGOALS))" \
-		-e 'FILTER_REGEX_EXCLUDE=/(\.cache|\.reports)/' \
 		$(1) \
 		"$$LINTER_IMAGE"
 endef

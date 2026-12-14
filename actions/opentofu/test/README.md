@@ -13,7 +13,9 @@
 
 [![Marketplace](https://img.shields.io/badge/Marketplace-opentofu------test-blue?logo=github-actions)](https://github.com/marketplace/actions/opentofu---test)
 [![Release](https://img.shields.io/github/v/release/hoverkraft-tech/ci-github-iac)](https://github.com/hoverkraft-tech/ci-github-iac/releases)
+[![License](https://img.shields.io/github/license/hoverkraft-tech/ci-github-iac)](http://choosealicense.com/licenses/mit/)
 [![Stars](https://img.shields.io/github/stars/hoverkraft-tech/ci-github-iac?style=social)](https://img.shields.io/github/stars/hoverkraft-tech/ci-github-iac?style=social)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/hoverkraft-tech/ci-github-iac/blob/main/CONTRIBUTING.md)
 
 <!-- badges:end -->
 <!-- overview:start -->
@@ -56,7 +58,7 @@ Never execute untrusted tests via pull_request_target.
 ## Usage
 
 ```yaml
-- uses: hoverkraft-tech/ci-github-iac/actions/opentofu/test@c14449430959a7a0cb4846b9abd94b81ea228c5e # 1.3.3
+- uses: hoverkraft-tech/ci-github-iac/actions/opentofu/test@c61c668ba9e198705ec687cce055824c84b0c1b0 # 1.3.4
   with:
     # Checkout-relative module directory containing native OpenTofu tests.
     # This input is required.
@@ -84,18 +86,34 @@ Never execute untrusted tests via pull_request_target.
 
 ## Outputs
 
-| **Output**               | **Description**                                                    |
-| ------------------------ | ------------------------------------------------------------------ |
-| **`report-artifact-id`** | Native result artifact ID, discovered automatically by ci-reports. |
+| **Output**               | **Description**                            |
+| ------------------------ | ------------------------------------------ |
+| **`report-artifact-id`** | Artifact ID for the OpenTofu test results. |
 
 <!-- outputs:end -->
 <!-- examples:start -->
 <!-- examples:end -->
 <!-- contributing:start -->
+
+## Contributing
+
+Contributions are welcome! Please see the [contributing guidelines](https://github.com/hoverkraft-tech/ci-github-iac/blob/main/CONTRIBUTING.md) for more details.
+
 <!-- contributing:end -->
 <!-- security:start -->
 <!-- security:end -->
 <!-- license:start -->
+
+## License
+
+This project is licensed under the MIT License.
+
+SPDX-License-Identifier: MIT
+
+Copyright © 2026 Hoverkraft
+
+For more details, see the [license](http://choosealicense.com/licenses/mit/).
+
 <!-- license:end -->
 <!-- generated:start -->
 

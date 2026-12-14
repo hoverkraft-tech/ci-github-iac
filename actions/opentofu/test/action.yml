@@ -44,7 +44,7 @@ inputs:
     required: true
 outputs:
   report-artifact-id:
-    description: Native result artifact ID, discovered automatically by ci-reports.
+    description: Artifact ID for the OpenTofu test results.
     value: ${{ steps.reports.outputs.artifact-id }}
 runs:
   using: composite

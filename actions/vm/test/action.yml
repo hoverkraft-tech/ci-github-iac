@@ -63,7 +63,7 @@ inputs:
     default: "10"
 outputs:
   report-artifact-id:
-    description: Native result artifact ID, discovered automatically by ci-reports.
+    description: Artifact ID for the Goss assertions from the guest.
     value: ${{ steps.reports.outputs.artifact-id }}
 runs:
   using: composite

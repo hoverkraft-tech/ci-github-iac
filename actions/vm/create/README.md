@@ -60,7 +60,7 @@ check deployment, idempotence and reboot against the same VM.
 Reference the creation step's `name` and `ssh-config` outputs in that scenario's
 inventory; Molecule's target and sequence are configured by the scenario.
 
-Call common `ci-reports` once after all producers to publish the consolidated
+Call common `publish-ci-reports` once after all producers to publish the consolidated
 report, then use a separate `CI complete` gate. Producers need `actions: read`.
 The maintained [VM test workflow](../../../.github/workflows/__test-actions-vm-test.yml) also
 covers failures and repeated tests. No consumer Makefile is required.
@@ -171,7 +171,7 @@ configuration private. `vm/test` uses it internally to open fresh guest logins.
 ## Usage
 
 ```yaml
-- uses: hoverkraft-tech/ci-github-iac/actions/vm/create@c14449430959a7a0cb4846b9abd94b81ea228c5e # 1.3.3
+- uses: hoverkraft-tech/ci-github-iac/actions/vm/create@c61c668ba9e198705ec687cce055824c84b0c1b0 # 1.3.4
   with:
     # Creation backend, lima (default) or qemu. Testing and cleanup use the returned vm reference without another backend choice.
     # Default: `lima`

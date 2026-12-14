@@ -8,9 +8,8 @@ Status: Accepted. Implementation is under review in
 Extends the backend and test execution contracts in
 [ADR 0001](0001-vm-actions.md) and supersedes its mandatory external entrypoints.
 
-Reporting responsibilities are superseded by [ADR 0003](0003-consolidated-native-ci-reports.md).
-
-[ADR 0004](0004-ansible-report-discovery.md) supersedes the Ansible report discovery rule.
+[ADR 0003](0003-consolidated-native-ci-reports.md) supersedes the reporting
+responsibilities and records the revised Ansible report discovery rule.
 
 ## Context
 

@@ -45,7 +45,7 @@
 #
 # Native JUnit is validated and retained through common prepare-ci-reports.
 # Use synthetic expectations: native reports may contain assertion details.
-# Call ci-reports once after every producer and add a separate CI complete gate.
+# Call publish-ci-reports once after every producer and add a separate CI complete gate.
 # Producers need contents: read and actions: read, without comment permissions.
 # Upstream collection sanity owns its diagnostic summary. It does not create
 # the consolidated report or comment. Never use pull_request_target for tests.
@@ -97,7 +97,7 @@ inputs:
     default: ""
 outputs:
   report-artifact-id:
-    description: Native result artifact ID, discovered automatically by ci-reports.
+    description: Artifact ID for the Ansible test results.
     value: ${{ steps.reports.outputs.artifact-id }}
 runs:
   using: composite

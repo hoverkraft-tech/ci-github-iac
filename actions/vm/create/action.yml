@@ -34,7 +34,7 @@
 # Reference the creation step's `name` and `ssh-config` outputs in that scenario's
 # inventory; Molecule's target and sequence are configured by the scenario.
 #
-# Call common `ci-reports` once after all producers to publish the consolidated
+# Call common `publish-ci-reports` once after all producers to publish the consolidated
 # report, then use a separate `CI complete` gate. Producers need `actions: read`.
 # The maintained [VM test workflow](../../../.github/workflows/__test-actions-vm-test.yml) also
 # covers failures and repeated tests. No consumer Makefile is required.
