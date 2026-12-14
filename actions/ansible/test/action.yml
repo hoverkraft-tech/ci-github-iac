@@ -186,7 +186,7 @@ runs:
         script: |
           try {
             const { AnsibleReports } = require(`${process.env.ACTION_PATH}/reports.cjs`);
-            await new AnsibleReports(core, process.env, glob).collect();
+            await new AnsibleReports(core, process.env).collect();
           } catch (error) {
             core.setFailed(error.message);
           }

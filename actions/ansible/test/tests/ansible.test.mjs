@@ -3,7 +3,6 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { suite, test } from "node:test";
-import * as glob from "@actions/glob";
 import { AnsibleInputs } from "../inputs.cjs";
 import { AnsibleReports } from "../reports.cjs";
 
@@ -159,17 +158,16 @@ suite("ansible/test", () => {
 		const junit =
 			'<testsuite tests="1" failures="1"><testcase name="sanity"><failure message="Synthetic invalid module"/></testcase></testsuite>';
 		fs.writeFileSync(path.join(source, "sanity.xml"), junit);
+		fs.mkdirSync(path.join(source, "nested.xml"));
+		fs.writeFileSync(path.join(source, "nested.xml", "ignored.xml"), junit);
+		fs.symlinkSync("sanity.xml", path.join(source, "redirect.xml"));
 
 		// Act
-		await new AnsibleReports(
-			f.core,
-			{
-				...f.env,
-				ANSIBLE_COLLECTION_ROOT: "collection",
-				ANSIBLE_REPORT_DIRECTORY: f.outputs["report-directory"],
-			},
-			glob,
-		).collect();
+		await new AnsibleReports(f.core, {
+			...f.env,
+			ANSIBLE_COLLECTION_ROOT: "collection",
+			ANSIBLE_REPORT_DIRECTORY: f.outputs["report-directory"],
+		}).collect();
 
 		// Assert
 		assert.equal(fs.readFileSync(f.outputs["report-files"], "utf8"), junit);
@@ -185,8 +183,7 @@ suite("ansible/test", () => {
 		};
 
 		// Act
-		const collectMissing = () =>
-			new AnsibleReports(f.core, env, glob).collect();
+		const collectMissing = () => new AnsibleReports(f.core, env).collect();
 
 		// Assert
 		await assert.rejects(collectMissing, /no reports/);
@@ -202,11 +199,10 @@ suite("ansible/test", () => {
 
 		// Act
 		const collectRedirected = () =>
-			new AnsibleReports(
-				f.core,
-				{ ...env, ANSIBLE_COLLECTION_ROOT: "collection" },
-				glob,
-			).collect();
+			new AnsibleReports(f.core, {
+				...env,
+				ANSIBLE_COLLECTION_ROOT: "collection",
+			}).collect();
 
 		// Assert
 		await assert.rejects(collectRedirected, /symbolic links/);

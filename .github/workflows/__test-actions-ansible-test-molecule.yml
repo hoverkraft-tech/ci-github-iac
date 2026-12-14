@@ -19,7 +19,7 @@ jobs:
           persist-credentials: false
       # jscpd:ignore-end
       - name: Act - Run ansible/test-molecule unit tests
-        uses: hoverkraft-tech/ci-github-nodejs/actions/test@95420be2b4dc2e832b3e754d8b3779309a4259b2 # 4.0.0
+        uses: hoverkraft-tech/ci-github-nodejs/actions/test@3dd979fbf23d337919b7ff1d97148ecb54d94cae # 5.0.0
         with:
           working-directory: actions/ansible/test-molecule
   local:
@@ -51,7 +51,7 @@ jobs:
           ansible-requirements: tests/fixture/ansible/requirements.txt
           test-timeout-minutes: ${{ matrix.result == 'timeout' && '1' || '5' }}
       - name: Arrange - Download local native-artifacts-0 evidence
-        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@ab5ca248ec48a35ec4dff02cb46bfab11b04acf1 # 6.0.1
+        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@d851f5469b2817379e43e1f56e4a771ef9f1114e # 7.0.1
         with:
           artifact-ids: ${{ steps.scenario.outputs.report-artifact-id }}
           path: ${{ runner.temp }}/native-artifacts-0
@@ -81,7 +81,7 @@ jobs:
             core.setOutput('negative-fixtures', process.env.NEGATIVE_ARTIFACT_IDS);
       - name: Cleanup - Discard ansible-test-molecule local negative results
         if: steps.verify-ansible-test-molecule-local.outputs.negative-fixtures != ''
-        uses: hoverkraft-tech/ci-github-common/actions/quality/discard-report-fixtures@ab5ca248ec48a35ec4dff02cb46bfab11b04acf1 # 6.0.1
+        uses: hoverkraft-tech/ci-github-common/actions/quality/discard-report-fixtures@d851f5469b2817379e43e1f56e4a771ef9f1114e # 7.0.1
         with:
           artifact-ids: ${{
             steps.verify-ansible-test-molecule-local.outputs.negative-fixtures
@@ -134,7 +134,7 @@ jobs:
           ansible-requirements: tests/fixture/ansible/requirements.txt
 
       - name: Arrange - Download vm native-artifacts-1 evidence
-        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@ab5ca248ec48a35ec4dff02cb46bfab11b04acf1 # 6.0.1
+        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@d851f5469b2817379e43e1f56e4a771ef9f1114e # 7.0.1
         with:
           artifact-ids: ${{ steps.molecule-success.outputs.report-artifact-id }}
           path: ${{ runner.temp }}/native-artifacts-1
@@ -178,7 +178,7 @@ jobs:
           ansible-requirements: tests/fixture/ansible/requirements.txt
 
       - name: Arrange - Download vm native-artifacts-3 evidence
-        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@ab5ca248ec48a35ec4dff02cb46bfab11b04acf1 # 6.0.1
+        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@d851f5469b2817379e43e1f56e4a771ef9f1114e # 7.0.1
         with:
           artifact-ids:
             ${{ steps.molecule-success.outputs.report-artifact-id }},${{
@@ -208,7 +208,7 @@ jobs:
             core.setOutput('negative-fixtures', process.env.NEGATIVE_ARTIFACT_IDS);
       - name: Cleanup - Discard ansible-test-molecule vm negative results
         if: steps.verify-ansible-test-molecule-vm.outputs.negative-fixtures != ''
-        uses: hoverkraft-tech/ci-github-common/actions/quality/discard-report-fixtures@ab5ca248ec48a35ec4dff02cb46bfab11b04acf1 # 6.0.1
+        uses: hoverkraft-tech/ci-github-common/actions/quality/discard-report-fixtures@d851f5469b2817379e43e1f56e4a771ef9f1114e # 7.0.1
         with:
           artifact-ids: ${{
             steps.verify-ansible-test-molecule-vm.outputs.negative-fixtures }}

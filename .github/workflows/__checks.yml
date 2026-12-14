@@ -11,9 +11,11 @@ on:
 permissions: {}
 
 jobs:
-  linter:
-    uses: hoverkraft-tech/ci-github-common/.github/workflows/linter.yml@ab5ca248ec48a35ec4dff02cb46bfab11b04acf1 # 6.0.1
+  lint:
+    name: linter
+    uses: hoverkraft-tech/ci-github-common/.github/workflows/linter.yml@d851f5469b2817379e43e1f56e4a771ef9f1114e # 7.0.1
     with:
+      codeql-languages: '["actions", "javascript-typescript"]'
       linter-env: |
         FILTER_REGEX_EXCLUDE=/(\.cache|\.reports)/
     permissions:
@@ -24,38 +26,49 @@ jobs:
       pull-requests: write
       security-events: write
       statuses: write
-  test-vm-create:
+  dependency-review:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+
+  test-action-vm-create:
     permissions:
       actions: read
       contents: read
     uses: $/.github/workflows/__test-actions-vm-create.yml
-  test-vm-test:
+  test-action-vm-test:
     permissions:
       actions: read
       contents: read
     uses: $/.github/workflows/__test-actions-vm-test.yml
-  test-vm-destroy:
+  test-action-vm-destroy:
     permissions:
       actions: read
       contents: read
     uses: $/.github/workflows/__test-actions-vm-destroy.yml
-  test-ansible:
+  test-action-ansible-test:
     permissions:
       actions: read
       contents: read
     uses: $/.github/workflows/__test-actions-ansible-test.yml
-  test-molecule:
+  test-action-ansible-test-molecule:
     permissions:
       actions: read
       contents: read
     uses: $/.github/workflows/__test-actions-ansible-test-molecule.yml
-  test-opentofu:
+  test-action-opentofu-test:
     permissions:
       actions: read
       contents: read
     uses: $/.github/workflows/__test-actions-opentofu-test.yml
 
-  test-retain-native-reports:
+  test-action-retain-native-reports:
     permissions:
       actions: read
       contents: read

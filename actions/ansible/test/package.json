@@ -11,8 +11,5 @@
 	"license": "MIT",
 	"engines": {
 		"node": ">=24.8.0"
-	},
-	"devDependencies": {
-		"@actions/glob": "0.7.0"
 	}
 }

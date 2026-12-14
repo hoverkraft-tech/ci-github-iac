@@ -2,22 +2,18 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 class AnsibleReports {
-	constructor(core, env, glob) {
-		this.glob = glob;
+	constructor(core, env) {
 		this.core = core;
 		this.env = env;
 	}
 
 	async find(directory) {
-		const search = await this.glob.create(
-			`${directory.replace(/[[?*]/g, "[$&]")}/*.xml`,
-			{
-				followSymbolicLinks: false,
-				matchDirectories: false,
-				implicitDescendants: false,
-			},
-		);
-		return (await search.glob()).filter((file) => fs.lstatSync(file).isFile());
+		const entries = await fs.promises.readdir(directory, {
+			withFileTypes: true,
+		});
+		return entries
+			.filter((entry) => entry.isFile() && entry.name.endsWith(".xml"))
+			.map((entry) => path.join(directory, entry.name));
 	}
 
 	async collect() {

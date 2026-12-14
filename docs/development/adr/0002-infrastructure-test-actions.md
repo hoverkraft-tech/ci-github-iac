@@ -10,6 +10,8 @@ Extends the backend and test execution contracts in
 
 Reporting responsibilities are superseded by [ADR 0003](0003-consolidated-native-ci-reports.md).
 
+[ADR 0004](0004-ansible-report-discovery.md) supersedes the Ansible report discovery rule.
+
 ## Context
 
 The Proxmox installation consumer needs direct QEMU because installation inside

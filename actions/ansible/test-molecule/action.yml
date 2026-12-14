@@ -152,7 +152,7 @@ runs:
         script: |
           try {
             const { MoleculeScenario } = require(`${process.env.ACTION_PATH}/molecule.cjs`);
-            await new MoleculeScenario(process.env, { exec, glob }).run();
+            await new MoleculeScenario(process.env, exec).run();
           } catch (error) {
             core.setFailed(error.message);
           }
@@ -169,7 +169,7 @@ runs:
           try {
             const path = require('node:path');
             const { MoleculeScenario } = require(path.join(process.env.ACTION_PATH, 'molecule.cjs'));
-            const files = await new MoleculeScenario(process.env, { glob }).collect();
+            const files = await new MoleculeScenario(process.env).collect();
             core.setOutput('report-files', files.join('\n'));
           } catch (error) {
             core.setFailed(error.message);

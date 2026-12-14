@@ -1,6 +1,6 @@
 # Contributing
 
-Use the [common commit process](https://github.com/hoverkraft-tech/ci-github-common/blob/ab5ca248ec48a35ec4dff02cb46bfab11b04acf1/docs/usage/commits.md)
+Use the [common commit process](https://github.com/hoverkraft-tech/ci-github-common/blob/d851f5469b2817379e43e1f56e4a771ef9f1114e/docs/usage/commits.md)
 for commit messages, PR titles and dependency updates.
 
 ## Make and workflow conventions
@@ -15,7 +15,7 @@ the command before linting.
 `make help` lists commands. `make lint-fix` applies supported automatic fixes;
 `make lint docs/` limits linting to matching paths. Positional filters are accepted
 only for lint commands; unknown standalone targets still fail. `make ci` runs
-dependency installation, unit tests, distribution checks and linting without applying fixes. VM integration tests run in hosted action-test workflows.
+dependency installation, unit tests and linting without applying fixes. VM integration tests run in hosted action-test workflows.
 
 Internal `__main-ci.yml` and `__pull-request-ci.yml` call `__shared-ci.yml`, which runs `__checks.yml`, publishes its reports and checks completion.
 Main supports branch and tag pushes and manual runs; PR CI also supports merge queues. Both
@@ -105,9 +105,11 @@ For example, run `npm --prefix actions/vm/create ci` followed by
 detect the `node:test` preset from the package's `test` script. Keep the suite's
 coverage patterns there. The preset supplies reporters and output paths.
 Generated coverage files are gitignored. `make setup` installs locked action
-dependencies; `make test` runs each suite and stops on failure. `make build` runs
-available build scripts. `make ci` installs, tests, checks generated distributions
-when present and lints without applying fixes. Keep fixes in `make lint-fix`.
+dependencies; `make test` runs each suite and stops on failure. `make ci` installs dependencies,
+runs the tests and lints the repository. Run `make deps-audit` to audit the lockfiles.
+CodeQL scans Actions and JavaScript once per workflow run. Dependency review
+runs once on pull requests.
+
 Keep reusable test helpers in `tests/helpers/` and synthetic inputs in
 `tests/fixture/`. Keep single-use setup beside its tests; avoid adding test harnesses
 that parse action YAML or emulate the GitHub Script runtime. The public actions require no npm installation
@@ -197,12 +199,14 @@ descriptions of each `action.yml`, so the generated action readme is self-contai
 ## Action runtime
 
 Use the pinned `actions/github-script` runtime and pass its injected helpers into
-adjacent modules: `core` for outputs and status, `exec` for subprocesses, `io` for
-ordinary copies, directory creation and cleanup, and `glob` for local report discovery.
+adjacent modules: `core` for outputs and status, `exec` for subprocesses and `io` for
+ordinary copies, directory creation and cleanup.
 Await helper calls so failures reach the action before it publishes outputs.
 Keep Node filesystem APIs for private temporary directories, permissions, ownership,
 exclusive writes/copies and atomic report publication. `io.cp` with `force: false`
 silently skips existing files; it cannot replace a copy that must fail on collision.
+Ansible and Molecule use [Node directory entries](docs/development/adr/0004-ansible-report-discovery.md)
+to select regular XML files directly inside the report directory.
 VM report collection selects only the native `goss.xml` regular file.
 VM commands use GNU `timeout` through `exec.exec`, with silent, bounded output
 capture and literal stdin. The deadline also bounds child processes; output beyond
@@ -300,12 +304,12 @@ Dependabot maintains the upstream setup Action. Generate its reference with `mak
 ## CI reporting ownership
 
 The VM, Ansible, Molecule and OpenTofu test actions register promised reports
-before execution and finalize them through common `record-ci-reports`. Only
+before execution and finalize them through common `prepare-ci-reports`. Only
 native outcomes are counted; execution and cleanup status stay on the producer.
 No action posts its own CI comment or generic summary. Upstream Ansible sanity
 keeps its own tool summary, while common owns the consolidated evidence view.
 
-One outer `ci-reports` publishes all evidence. A separate required `CI complete`
+One outer `publish-ci-reports` job publishes all evidence. A separate required `CI complete`
 job uses common `check-jobs`, requiring every producer and reporting to succeed.
 Native test failures can be reported successfully while the gate remains red.
 No report-plan output or coverage inventory is forwarded between callers.

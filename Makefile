@@ -2,7 +2,7 @@ GIT_COMMON_DIR := $(shell git rev-parse --path-format=absolute --git-common-dir)
 
 SHELL := /bin/bash
 .DEFAULT_GOAL := help
-.PHONY: help lint lint-fix docs setup test build check-distributions deps-audit ci
+.PHONY: help lint lint-fix docs setup test deps-audit ci
 
 ACTION_PACKAGES := $(sort $(patsubst %/package.json,%,$(shell find actions -name node_modules -prune -o -name dist -prune -o -name package.json -print)))
 
@@ -47,24 +47,12 @@ setup: ## Install locked action development dependencies
 test: ## Run action source tests
 	$(call run_npm_for_packages,test)
 
-build: ## Rebuild action distributions where present
-	$(call run_npm_for_packages,run --if-present build)
-
-check-distributions: build ## Verify committed distributions match their source
-	@set -eu; changes="$$(git status --porcelain --untracked-files=all -- ':(glob)actions/**/dist/**')"; \
-	if [ -n "$$changes" ]; then \
-		printf '%s\n' "$$changes"; \
-		echo 'Run make build and commit the generated distributions.' >&2; \
-		exit 1; \
-	fi
-
 deps-audit: ## Check action dependencies without changing lockfiles
 	$(call run_npm_for_packages,audit)
 
 ci: ## Install dependencies and run checks without applying fixes
 	$(MAKE) setup
 	$(MAKE) test
-	$(MAKE) check-distributions
 	$(MAKE) lint
 
 define run_linter

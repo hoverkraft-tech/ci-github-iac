@@ -4,7 +4,6 @@ import os from "node:os";
 import path from "node:path";
 import { suite, test } from "node:test";
 import * as execToolkit from "@actions/exec";
-import * as glob from "@actions/glob";
 import { MoleculeInputs } from "../inputs.cjs";
 import { MoleculeScenario } from "../molecule.cjs";
 
@@ -154,13 +153,14 @@ suite("ansible/test-molecule", () => {
 			'<testsuite tests="1" failures="1"><testcase name="configuration"><failure/></testcase></testsuite>';
 		fs.writeFileSync(native, junit);
 		fs.mkdirSync(path.join(directory, "venv"));
+		fs.writeFileSync(path.join(directory, "venv", "ignored.xml"), junit);
 		fs.symlinkSync(
 			state.outputs.constraint,
 			path.join(directory, "private.xml"),
 		);
 
 		// Act
-		const files = await new MoleculeScenario(state.env, { glob }).collect();
+		const files = await new MoleculeScenario(state.env).collect();
 
 		// Assert
 		assert.deepEqual(files, [native]);
@@ -178,7 +178,7 @@ suite("ansible/test-molecule", () => {
 		});
 
 		// Act
-		const execute = () => new MoleculeScenario(state.env, { exec, glob }).run();
+		const execute = () => new MoleculeScenario(state.env, exec).run();
 
 		// Assert
 		await assert.rejects(execute, /cleanup failed/);
@@ -201,7 +201,7 @@ suite("ansible/test-molecule", () => {
 		const directory = state.env.ANSIBLE_REPORT_DIRECTORY;
 
 		// Act
-		const collect = () => new MoleculeScenario(state.env, { glob }).collect();
+		const collect = () => new MoleculeScenario(state.env).collect();
 
 		// Assert
 		await assert.rejects(collect, /nonempty JUnit/);
@@ -216,14 +216,13 @@ suite("ansible/test-molecule", () => {
 		t.mock.method(exec, "exec", () => 0);
 
 		// Act
-		const execute = () => new MoleculeScenario(state.env, { exec, glob }).run();
+		const execute = () => new MoleculeScenario(state.env, exec).run();
 
 		// Assert
 		await assert.rejects(execute, /no native assertions/);
 
 		// Act
-		const collectEmpty = () =>
-			new MoleculeScenario(state.env, { glob }).collect();
+		const collectEmpty = () => new MoleculeScenario(state.env).collect();
 
 		// Assert
 		await assert.rejects(collectEmpty, /nonempty JUnit/);
@@ -234,8 +233,7 @@ suite("ansible/test-molecule", () => {
 		state.env.ANSIBLE_REPORT_DIRECTORY = redirect;
 
 		// Act
-		const collectRedirected = () =>
-			new MoleculeScenario(state.env, { glob }).collect();
+		const collectRedirected = () => new MoleculeScenario(state.env).collect();
 
 		// Assert
 		await assert.rejects(collectRedirected, /private report directory/);

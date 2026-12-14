@@ -2,9 +2,8 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 class MoleculeScenario {
-	constructor(env, { exec, glob }) {
+	constructor(env, exec) {
 		this.exec = exec;
-		this.glob = glob;
 		this.env = env;
 		this.directory = env.ANSIBLE_REPORT_DIRECTORY;
 	}
@@ -21,19 +20,12 @@ class MoleculeScenario {
 		) {
 			throw new Error("Expected this action's private report directory");
 		}
-		const search = await this.glob.create(
-			`${this.directory.replace(/[[?*]/g, "[$&]")}/*.xml`,
-			{
-				followSymbolicLinks: false,
-				matchDirectories: false,
-				implicitDescendants: false,
-			},
-		);
-		const files = [];
-		for await (const file of search.globGenerator()) {
-			if (fs.lstatSync(file).isFile()) files.push(file);
-		}
-		return files;
+		const entries = await fs.promises.readdir(this.directory, {
+			withFileTypes: true,
+		});
+		return entries
+			.filter((entry) => entry.isFile() && entry.name.endsWith(".xml"))
+			.map((entry) => path.join(this.directory, entry.name));
 	}
 
 	async collect() {
