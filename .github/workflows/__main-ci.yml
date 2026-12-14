@@ -27,7 +27,6 @@ jobs:
       code-quality: write
       actions: read
       contents: read
-      issues: write
       packages: read
       pull-requests: write
       security-events: write

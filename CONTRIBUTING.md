@@ -107,8 +107,9 @@ coverage patterns there. The preset supplies reporters and output paths.
 Generated coverage files are gitignored. `make setup` installs locked action
 dependencies; `make test` runs each suite and stops on failure. `make ci` installs dependencies,
 runs the tests and lints the repository. Run `make deps-audit` to audit the lockfiles.
-CodeQL scans Actions and JavaScript once per workflow run. Dependency review
-runs once on pull requests.
+CodeQL scans Actions and JavaScript once per workflow run. Until the repository
+dependency graph is enabled, CI runs the same `make deps-audit` check across
+the action lockfiles.
 
 Keep reusable test helpers in `tests/helpers/` and synthetic inputs in
 `tests/fixture/`. Keep single-use setup beside its tests; avoid adding test harnesses
