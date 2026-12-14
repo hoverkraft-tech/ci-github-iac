@@ -172,8 +172,8 @@ These values can be provided through organization variables and secrets. The app
 contents write and pull request read permissions for publication. Its token allows
 the resulting tag push to trigger main CI.
 
-Main CI runs on main and tag pushes, manual dispatch, and the weekly schedule.
-The weekly run validates the repository without updating documentation.
+Main CI runs on main and tag pushes and manual dispatch.
+The release workflow owns the weekly checks.
 After successful push or manual main CI, the shared `release-actions` workflow regenerates action
 documentation and opens or updates its documentation PR, using squash merging.
 Tag pushes and manual main CI runs refresh all action references. Internal `__`
