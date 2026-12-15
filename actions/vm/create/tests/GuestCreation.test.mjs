@@ -4,16 +4,16 @@ import * as execToolkit from "@actions/exec";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { suite, test } from "node:test";
-import { GuestCreation } from "../creation.cjs";
+import { describe, it } from "node:test";
+import { GuestCreation } from "../GuestCreation.cjs";
 import { run } from "../../_internal/command.cjs";
 import { limaFixture, qemuFixture } from "../../../../tests/helpers/vm.cjs";
 
 // Copy the ESM namespace so tests can mock the injected helper.
 const exec = { ...execToolkit };
 
-suite("vm/create", () => {
-	test("configuration must be a checkout file", async (t) => {
+describe("vm/create", () => {
+	it("configuration must be a checkout file", async (t) => {
 		// Arrange
 		const { root } = limaFixture(t, { exec, io });
 		fs.symlinkSync(
@@ -39,7 +39,7 @@ suite("vm/create", () => {
 		}
 	});
 
-	test("custom startup budgets retain a bounded subprocess deadline", async (t) => {
+	it("custom startup budgets retain a bounded subprocess deadline", async (t) => {
 		// Arrange
 		const { vm } = limaFixture(t, { exec, io });
 		const spawn = t.mock.method(exec, "exec", (_program, _args, options) => {
@@ -60,7 +60,7 @@ suite("vm/create", () => {
 		assert.equal(options.shell, undefined);
 	});
 
-	test("invalid startup budgets are rejected", async (t) => {
+	it("invalid startup budgets are rejected", async (t) => {
 		// Arrange
 		limaFixture(t, { exec, io });
 		for (const timeout of ["", "0", "-1", "41", "1.5", "unbounded"]) {
@@ -72,7 +72,7 @@ suite("vm/create", () => {
 		}
 	});
 
-	test("repeated creation refuses to reuse or delete a running VM", async (t) => {
+	it("repeated creation refuses to reuse or delete a running VM", async (t) => {
 		// Arrange
 		const { vm } = limaFixture(t, { exec, io });
 		t.mock.method(vm, "exists", () => true);
@@ -86,7 +86,7 @@ suite("vm/create", () => {
 		assert.equal(command.mock.callCount(), 0);
 	});
 
-	test("startup does not recreate a released runtime", async (t) => {
+	it("startup does not recreate a released runtime", async (t) => {
 		// Arrange
 		const { vm } = limaFixture(t, { exec, io });
 		await vm.destroy();
@@ -101,7 +101,7 @@ suite("vm/create", () => {
 		assert.equal(fs.existsSync(vm.home), false);
 	});
 
-	test("failed creation rolls back its partial guest", async (t) => {
+	it("failed creation rolls back its partial guest", async (t) => {
 		// Arrange
 		const { vm } = limaFixture(t, { exec, io });
 		const presence = [false, true, false];
@@ -124,7 +124,7 @@ suite("vm/create", () => {
 		assert.equal(fs.existsSync(vm.home), false);
 	});
 
-	test("failed rollback preserves recovery files without exposing command output", async (t) => {
+	it("failed rollback preserves recovery files without exposing command output", async (t) => {
 		// Arrange
 		const { vm } = limaFixture(t, { exec, io });
 		const presence = [false, true];
@@ -146,7 +146,7 @@ suite("vm/create", () => {
 		assert.ok(fs.existsSync(vm.home));
 	});
 
-	test("subprocess failures and timeouts cannot expose raw output", async (t) => {
+	it("subprocess failures and timeouts cannot expose raw output", async (t) => {
 		// Arrange
 		const spawn = t.mock.method(exec, "exec");
 		for (const result of [1, 124, new Error("private-command")]) {
@@ -168,7 +168,7 @@ suite("vm/create", () => {
 		}
 	});
 
-	test("bounded execution preserves literal stdin and rejects oversized output", async () => {
+	it("bounded execution preserves literal stdin and rejects oversized output", async () => {
 		// Arrange
 		const input = "guest's value; $(false) — UTF-8\n";
 
@@ -192,7 +192,7 @@ suite("vm/create", () => {
 		}
 	});
 
-	test("command deadlines terminate child processes before they can modify files", async (t) => {
+	it("command deadlines terminate child processes before they can modify files", async (t) => {
 		// Arrange
 		const { root } = limaFixture(t, { exec, io });
 		const marker = path.join(root, "unexpected-child-output");
@@ -219,7 +219,7 @@ suite("vm/create", () => {
 		assert.equal(fs.existsSync(marker), false);
 	});
 
-	test("QEMU configuration requires bounded resources, private media and matching network addresses", async (t) => {
+	it("QEMU configuration requires bounded resources, private media and matching network addresses", async (t) => {
 		// Arrange
 		const { creation, config } = qemuFixture(t, { exec, io });
 
@@ -251,7 +251,7 @@ suite("vm/create", () => {
 		}
 	});
 
-	test("failed QEMU setup rolls back an allocated runtime", async (t) => {
+	it("failed QEMU setup rolls back an allocated runtime", async (t) => {
 		// Arrange
 		const { creation, vm } = qemuFixture(t, { exec, io });
 		const operation = creation();
@@ -267,7 +267,7 @@ suite("vm/create", () => {
 		assert.equal(fs.existsSync(vm.home), false);
 	});
 
-	test("installer power-off precedes disk boot and SSH readiness", async (t) => {
+	it("installer power-off precedes disk boot and SSH readiness", async (t) => {
 		// Arrange
 		const { creation, vm } = qemuFixture(t, { exec, io });
 		const operation = creation();

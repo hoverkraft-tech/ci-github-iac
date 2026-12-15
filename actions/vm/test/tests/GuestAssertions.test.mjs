@@ -3,20 +3,20 @@ import * as execToolkit from "@actions/exec";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { suite, test } from "node:test";
-import { GuestAssertions } from "../assertions.cjs";
-import { Guest } from "../guest.cjs";
+import { describe, it } from "node:test";
+import { GuestAssertions } from "../GuestAssertions.cjs";
+import { Guest } from "../Guest.cjs";
 import { limaFixture, qemuFixture } from "../../../../tests/helpers/vm.cjs";
 
 // Copy the ESM namespace so tests can mock the injected helper.
 const exec = { ...execToolkit };
 
-suite("vm/test - execution", () => {
+describe("vm/test - execution", () => {
 	for (const [backend, fixture] of [
 		["lima", limaFixture],
 		["qemu", qemuFixture],
 	]) {
-		test(`${backend} guest transport opens fresh logins and preserves quoted arguments, stdin and deadlines`, async (t) => {
+		it(`${backend} guest transport opens fresh logins and preserves quoted arguments, stdin and deadlines`, async (t) => {
 			// Arrange
 			const { vm } = fixture(t, { exec, io }, Guest);
 			t.mock.method(vm, "exists", () => true);
@@ -68,7 +68,7 @@ suite("vm/test - execution", () => {
 		["lima", limaFixture],
 		["qemu", qemuFixture],
 	]) {
-		test(`${backend} guest uploads reject paths outside private test files`, async (t) => {
+		it(`${backend} guest uploads reject paths outside private test files`, async (t) => {
 			// Arrange
 			const { vm } = fixture(t, { exec, io }, Guest);
 			t.mock.method(vm, "exists", () => true);
@@ -88,7 +88,7 @@ suite("vm/test - execution", () => {
 		});
 	}
 
-	test("reports require a resolved directory and a bounded deadline", async (t) => {
+	it("reports require a resolved directory and a bounded deadline", async (t) => {
 		// Arrange
 		const { reports } = limaFixture(t, { exec, io }, Guest);
 		for (const directory of [undefined, "", ".reports"]) {
@@ -109,7 +109,7 @@ suite("vm/test - execution", () => {
 		}
 	});
 
-	test("invalid suites fail before any guest work", (t) => {
+	it("invalid suites fail before any guest work", (t) => {
 		// Arrange
 		const { root, reports } = limaFixture(t, { exec, io }, Guest);
 		fs.symlinkSync(import.meta.filename, path.join(root, "external.yaml"));

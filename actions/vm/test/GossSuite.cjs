@@ -1,7 +1,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
-const { Workspace } = require("../_internal/workspace.cjs");
+const { Workspace } = require("../_internal/Workspace.cjs");
 const { run } = require("../_internal/command.cjs");
 const release = require("./goss.json");
 

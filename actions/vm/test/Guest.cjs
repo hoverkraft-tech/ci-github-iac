@@ -1,5 +1,5 @@
 const fs = require("node:fs");
-const { VmReference } = require("../_internal/runtime.cjs");
+const { VmReference } = require("../_internal/VmReference.cjs");
 const { run } = require("../_internal/command.cjs");
 
 const quote = (value) => `'${value.replaceAll("'", "'\\''")}'`;

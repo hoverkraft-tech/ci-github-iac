@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { suite, test } from "node:test";
+import { describe, it } from "node:test";
 import * as execToolkit from "@actions/exec";
-import { MoleculeInputs } from "../inputs.cjs";
-import { MoleculeScenario } from "../molecule.cjs";
+import { MoleculeInputs } from "../MoleculeInputs.cjs";
+import { MoleculeScenario } from "../MoleculeScenario.cjs";
 
 // Copy the ESM namespace so tests can mock the injected helper.
 const exec = { ...execToolkit };
@@ -59,8 +59,8 @@ function prepared(t) {
 const nativeReport =
 	'<testsuite tests="1" failures="0"><testcase name="configuration"/></testsuite>';
 
-suite("ansible/test-molecule", () => {
-	test("Molecule prepares an exact runtime pin without requiring a VM or fixed playbook names", async (t) => {
+describe("ansible/test-molecule", () => {
+	it("Molecule prepares an exact runtime pin without requiring a VM or fixed playbook names", async (t) => {
 		// Arrange
 		const state = fixture(t);
 
@@ -83,7 +83,7 @@ suite("ansible/test-molecule", () => {
 		]);
 	});
 
-	test("Molecule accepts a maintained controller Python version file", (t) => {
+	it("Molecule accepts a maintained controller Python version file", (t) => {
 		// Arrange
 		const state = fixture(t);
 		fs.writeFileSync(path.join(state.checkout, ".python-version"), "3.99.1\n");
@@ -101,7 +101,7 @@ suite("ansible/test-molecule", () => {
 		);
 	});
 
-	test("Molecule rejects escaping scenarios and config, invalid deadlines and floating runtime pins", async (t) => {
+	it("Molecule rejects escaping scenarios and config, invalid deadlines and floating runtime pins", async (t) => {
 		// Arrange
 		const state = fixture(t);
 		fs.writeFileSync(
@@ -144,7 +144,7 @@ suite("ansible/test-molecule", () => {
 		assert.throws(prepare, /ENOENT/);
 	});
 
-	test("Molecule report selection excludes symlinks and runtime directories", async (t) => {
+	it("Molecule report selection excludes symlinks and runtime directories", async (t) => {
 		// Arrange
 		const state = prepared(t);
 		const directory = state.env.ANSIBLE_REPORT_DIRECTORY;
@@ -167,7 +167,7 @@ suite("ansible/test-molecule", () => {
 		assert.equal(fs.readFileSync(native, "utf8"), junit);
 	});
 
-	test("Molecule reports failed cleanup after a timeout and bounds the cleanup attempt", async (t) => {
+	it("Molecule reports failed cleanup after a timeout and bounds the cleanup attempt", async (t) => {
 		// Arrange
 		const state = prepared(t);
 		const directory = state.env.ANSIBLE_REPORT_DIRECTORY;
@@ -195,7 +195,7 @@ suite("ansible/test-molecule", () => {
 		assert.equal(fs.existsSync(path.join(directory, "scenario.xml")), false);
 	});
 
-	test("Molecule cannot succeed with empty or redirected native assertions", async (t) => {
+	it("Molecule cannot succeed with empty or redirected native assertions", async (t) => {
 		// Arrange
 		const state = prepared(t);
 		const directory = state.env.ANSIBLE_REPORT_DIRECTORY;

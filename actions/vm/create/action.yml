@@ -36,7 +36,7 @@
 #
 # Call common `publish-ci-reports` once after all producers to publish the consolidated
 # report, then use a separate `CI complete` gate. Producers need `actions: read`.
-# The maintained [VM test workflow](../../../.github/workflows/__test-actions-vm-test.yml) also
+# The maintained [VM test workflow](../../../.github/workflows/__test-action-vm-test.yml) also
 # covers failures and repeated tests. No consumer Makefile is required.
 #
 # ### Runner and configuration
@@ -186,8 +186,8 @@ runs:
       with:
         script: |
           const fs = require('node:fs');
-          const { VirtualMachine } = require(`${process.env.ACTION_PATH}/../_internal/runtime.cjs`);
-          const { GuestCreation } = require(`${process.env.ACTION_PATH}/creation.cjs`);
+          const { VirtualMachine } = require(`${process.env.ACTION_PATH}/../_internal/VirtualMachine.cjs`);
+          const { GuestCreation } = require(`${process.env.ACTION_PATH}/GuestCreation.cjs`);
 
           const failed = () =>
             core.setFailed(
@@ -198,7 +198,7 @@ runs:
             if (!["lima", "qemu"].includes(backend))
               throw new Error("Invalid VM backend");
             const Creation =
-              backend === "qemu" ? require(`${process.env.ACTION_PATH}/qemu.cjs`).QemuCreation : GuestCreation;
+              backend === "qemu" ? require(`${process.env.ACTION_PATH}/QemuCreation.cjs`).QemuCreation : GuestCreation;
             const creation = new Creation(
               process.env.VM_CONFIG,
               process.env.VM_STARTUP_TIMEOUT_MINUTES,

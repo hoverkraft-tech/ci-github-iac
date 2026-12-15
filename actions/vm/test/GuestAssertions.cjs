@@ -1,7 +1,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
-const { GuestReports } = require("./reports.cjs");
-const { GossSuite } = require("./goss.cjs");
+const { GuestReports } = require("./GuestReports.cjs");
+const { GossSuite } = require("./GossSuite.cjs");
 
 class GuestAssertions {
 	constructor(source, directory, minutes = "10") {

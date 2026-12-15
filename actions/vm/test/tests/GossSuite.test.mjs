@@ -1,7 +1,7 @@
 import * as execToolkit from "@actions/exec";
 import * as io from "@actions/io";
-import { suite, test } from "node:test";
-import { GossSuite } from "../goss.cjs";
+import { describe, it } from "node:test";
+import { GossSuite } from "../GossSuite.cjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
@@ -24,8 +24,8 @@ function fixture(t) {
 	return directory;
 }
 
-suite("vm/test - Goss verification", () => {
-	test("Goss rejects a mismatched release before extracting or copying it", async (t) => {
+describe("vm/test - Goss verification", () => {
+	it("Goss rejects a mismatched release before extracting or copying it", async (t) => {
 		// Arrange
 		const directory = fixture(t);
 		let copies = 0;
@@ -55,7 +55,7 @@ suite("vm/test - Goss verification", () => {
 		assert.deepEqual(fs.readdirSync(directory), []);
 	});
 
-	test("Goss rejects empty native reports while retaining failed assertion reports", async (t) => {
+	it("Goss rejects empty native reports while retaining failed assertion reports", async (t) => {
 		// Arrange
 		const directory = fixture(t);
 		const file = path.join(directory, "goss.xml");

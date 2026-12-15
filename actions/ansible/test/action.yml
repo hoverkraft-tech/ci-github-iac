@@ -118,7 +118,7 @@ runs:
       with:
         script: |
           try {
-            const { AnsibleInputs } = require(`${process.env.ACTION_PATH}/inputs.cjs`);
+            const { AnsibleInputs } = require(`${process.env.ACTION_PATH}/AnsibleInputs.cjs`);
             new AnsibleInputs(core, process.env).prepare();
           } catch (error) {
             core.setFailed(error.message);
@@ -185,7 +185,7 @@ runs:
       with:
         script: |
           try {
-            const { AnsibleReports } = require(`${process.env.ACTION_PATH}/reports.cjs`);
+            const { AnsibleReports } = require(`${process.env.ACTION_PATH}/AnsibleReports.cjs`);
             await new AnsibleReports(core, process.env).collect();
           } catch (error) {
             core.setFailed(error.message);

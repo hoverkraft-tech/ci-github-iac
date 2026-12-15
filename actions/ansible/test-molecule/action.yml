@@ -118,7 +118,7 @@ runs:
       with:
         script: |
           try {
-            const { MoleculeInputs } = require(`${process.env.ACTION_PATH}/inputs.cjs`);
+            const { MoleculeInputs } = require(`${process.env.ACTION_PATH}/MoleculeInputs.cjs`);
             new MoleculeInputs(process.env).prepare(core);
           } catch (error) {
             core.setFailed(error.message);
@@ -151,7 +151,7 @@ runs:
       with:
         script: |
           try {
-            const { MoleculeScenario } = require(`${process.env.ACTION_PATH}/molecule.cjs`);
+            const { MoleculeScenario } = require(`${process.env.ACTION_PATH}/MoleculeScenario.cjs`);
             await new MoleculeScenario(process.env, exec).run();
           } catch (error) {
             core.setFailed(error.message);
@@ -168,7 +168,7 @@ runs:
         script: |
           try {
             const path = require('node:path');
-            const { MoleculeScenario } = require(path.join(process.env.ACTION_PATH, 'molecule.cjs'));
+            const { MoleculeScenario } = require(path.join(process.env.ACTION_PATH, 'MoleculeScenario.cjs'));
             const files = await new MoleculeScenario(process.env).collect();
             core.setOutput('report-files', files.join('\n'));
           } catch (error) {

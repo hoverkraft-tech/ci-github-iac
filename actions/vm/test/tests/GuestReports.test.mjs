@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { suite, test } from "node:test";
+import { describe, it } from "node:test";
 import * as exec from "@actions/exec";
 import * as io from "@actions/io";
-import { GuestAssertions } from "../assertions.cjs";
-import { GuestReports } from "../reports.cjs";
+import { GuestAssertions } from "../GuestAssertions.cjs";
+import { GuestReports } from "../GuestReports.cjs";
 
 async function fixture(t) {
 	const directory = fs.mkdtempSync("/tmp/report-test-");
@@ -39,8 +39,8 @@ async function fixture(t) {
 	return { directory, guest, vm, execute, assertions, xml };
 }
 
-suite("vm/test - report safety", () => {
-	test("only one bounded nonempty native report can be collected", () => {
+describe("vm/test - report safety", () => {
+	it("only one bounded nonempty native report can be collected", () => {
 		// Arrange
 		const reports = new GuestReports();
 		for (const manifest of [
@@ -61,7 +61,7 @@ suite("vm/test - report safety", () => {
 		assert.deepEqual(selected, [{ path: "goss.xml", size: 10 }]);
 	});
 
-	test("failed assertions retain native results and redact raw errors", async (t) => {
+	it("failed assertions retain native results and redact raw errors", async (t) => {
 		// Arrange
 		const { directory, guest, vm, execute, assertions, xml } = await fixture(t);
 		t.mock.method(vm, "command", (args) => {
@@ -88,7 +88,7 @@ suite("vm/test - report safety", () => {
 		"cleanup",
 		"empty-suite",
 	]) {
-		test(`${failure} fails without publishing incomplete results`, async (t) => {
+		it(`${failure} fails without publishing incomplete results`, async (t) => {
 			// Arrange
 			const { guest, vm, execute, assertions } = await fixture(t);
 			if (failure === "symlink") {

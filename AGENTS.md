@@ -33,7 +33,7 @@ Follow the [Hoverkraft engineering guidance](https://github.com/hoverkraft-tech/
   Where an action needs unit checks, run them through `ci-github-nodejs/actions/test`
   inside its workflow, using that action's working directory. Keep its unit
   tests, package manifest, lockfile and Node version file beside the action.
-  Organize JavaScript tests with native `suite()` and `test()` blocks. Label each
+  Organize JavaScript tests with native `describe()` and `it()` blocks. Label each
   test's phases with `// Arrange`, `// Act` and `// Assert`; keep fixture setup,
   execution and outcome checks in their respective sections.
   Keep shared CI limited to composing those workflows;

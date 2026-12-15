@@ -4,7 +4,7 @@
 	"description": "Unit tests for the vm/destroy action",
 	"type": "commonjs",
 	"scripts": {
-		"test": "node --test '--test-coverage-include=../_internal/runtime.cjs' '--test-coverage-exclude=**/tests/**'",
+		"test": "node --test '--test-coverage-include=../_internal/{VmReference,VirtualMachine}.cjs' '--test-coverage-exclude=**/tests/**'",
 		"test:watch": "node --test --watch"
 	},
 	"author": "hoverkraft",

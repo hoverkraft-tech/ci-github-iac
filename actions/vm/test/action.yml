@@ -79,8 +79,8 @@ runs:
         TEST_TIMEOUT_MINUTES: ${{ inputs.test-timeout-minutes }}
       with:
         script: |
-          const { Guest } = require(`${process.env.ACTION_PATH}/guest.cjs`);
-          const { GuestAssertions } = require(`${process.env.ACTION_PATH}/assertions.cjs`);
+          const { Guest } = require(`${process.env.ACTION_PATH}/Guest.cjs`);
+          const { GuestAssertions } = require(`${process.env.ACTION_PATH}/GuestAssertions.cjs`);
           try {
             const assertions = new GuestAssertions(
               { goss: process.env.GOSS_FILE, variables: process.env.GOSS_VARS },

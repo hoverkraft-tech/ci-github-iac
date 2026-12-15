@@ -89,7 +89,7 @@ or ordinary failed workflows with mocks, and assert outcomes instead of internal
 calls unless ordering or deadlines are part of the contract. A unit suite is
 justified by these additional cases, not by requiring one for every action.
 
-Group JavaScript cases in named `suite()` blocks from `node:test`, with `test()`
+Group JavaScript cases in named `describe()` blocks from `node:test`, with `it()`
 for each case. Mark phases with `// Arrange`, `// Act` and `// Assert`. Prepare
 fixtures and mocks before execution, then check results. For expected exceptions,
 define the deferred call in Act and evaluate it with `assert.throws` or
@@ -116,18 +116,18 @@ in consumer workflows.
 
 `__checks.yml` runs the dedicated workflows and exposes all job results automatically:
 
-`__test-actions-retain-native-reports.yml` verifies the shared retention action
+`__test-action-retain-native-reports.yml` verifies the shared retention action
 through its entrypoint and checks the actual retained native artifact.
 
-| Workflow in `.github/workflows/`           | Action                  | Coverage                                                                            |
-| ------------------------------------------ | ----------------------- | ----------------------------------------------------------------------------------- |
-| `__test-actions-ansible-test.yml`          | `ansible/test`          | Playbook and collection sanity success/failure, native reports                      |
-| `__test-actions-ansible-test-molecule.yml` | `ansible/test-molecule` | Local success/failure/timeout cleanup; VM deployment, idempotence and reboot        |
-| `__test-actions-vm-create.yml`             | `vm/create`             | Lima and QEMU startup, usable SSH outputs, startup rollback before fallback cleanup |
-| `__test-actions-vm-test.yml`               | `vm/test`               | Lima and QEMU Goss success, failure, empty suites, timeout and independent reports  |
-| `__test-actions-vm-destroy.yml`            | `vm/destroy`            | Lima and QEMU deletion, repeated deletion and unmanaged-data preservation           |
+| Workflow in `.github/workflows/`          | Action                  | Coverage                                                                            |
+| ----------------------------------------- | ----------------------- | ----------------------------------------------------------------------------------- |
+| `__test-action-ansible-test.yml`          | `ansible/test`          | Playbook and collection sanity success/failure, native reports                      |
+| `__test-action-ansible-test-molecule.yml` | `ansible/test-molecule` | Local success/failure/timeout cleanup; VM deployment, idempotence and reboot        |
+| `__test-action-vm-create.yml`             | `vm/create`             | Lima and QEMU startup, usable SSH outputs, startup rollback before fallback cleanup |
+| `__test-action-vm-test.yml`               | `vm/test`               | Lima and QEMU Goss success, failure, empty suites, timeout and independent reports  |
+| `__test-action-vm-destroy.yml`            | `vm/destroy`            | Lima and QEMU deletion, repeated deletion and unmanaged-data preservation           |
 
-`__test-actions-ansible-test.yml` exercises playbook tests and collection sanity success/failure
+`__test-action-ansible-test.yml` exercises playbook tests and collection sanity success/failure
 scenarios through maintained playbook execution and Ansible community testing actions.
 The role-only sanity fixture uses a pinned upstream container and explicit Python
 runtime; it contains no Python modules requiring a multi-version target matrix.
@@ -220,14 +220,13 @@ directly with Toolkit helpers. Each action owns its operation:
 
 - `actions/vm/create/` validates configuration, allocates private runtime directories,
   starts guests and rolls back failed startup.
-- `actions/vm/test/` owns guest commands and file transfer in `guest.cjs`, executes
+- `actions/vm/test/` owns guest commands and file transfer in `Guest.cjs`, executes
   Goss, collects native JUnit and publishes results.
-- `actions/vm/_internal/runtime.cjs` validates owned runtimes, identifies running
-  guests and verifies deletion for Lima and QEMU. `VmReference` provides identity,
+- `actions/vm/_internal/VmReference.cjs` provides guest identity,
   ownership checks and presence detection. Testing uses that interface;
-  `VirtualMachine` adds cleanup for creation rollback and explicit destruction.
+  `VirtualMachine.cjs` adds cleanup for creation rollback and explicit destruction.
   It contains no allocation or guest transport.
-- `actions/vm/_internal/command.cjs` bounds subprocess execution; `workspace.cjs`
+- `actions/vm/_internal/command.cjs` bounds subprocess execution; `Workspace.cjs`
   validates checkout paths.
 
 Keep code shared only when multiple actions enforce the same safety contract:
@@ -271,7 +270,7 @@ empty suites. Goss state checks should be read-only.
 `ansible/test-molecule` owns the pinned runtime, bounded execution and report
 publication. Consumers own native inventory, playbook locations, resource lifecycle
 and test sequence. The action supplies no base configuration or VM dependency.
-`__test-actions-ansible-test-molecule.yml` tests a local scenario with custom playbook names,
+`__test-action-ansible-test-molecule.yml` tests a local scenario with custom playbook names,
 including native failure cleanup and bounded cleanup after timeout. The fixture
 creates only synthetic temporary files on the runner.
 

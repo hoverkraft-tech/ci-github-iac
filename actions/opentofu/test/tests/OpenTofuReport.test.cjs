@@ -1,9 +1,9 @@
 const assert = require("node:assert/strict");
-const { suite, test } = require("node:test");
-const { OpenTofuReport } = require("../opentofu.cjs");
+const { describe, it } = require("node:test");
+const { OpenTofuReport } = require("../OpenTofuReport.cjs");
 
-suite("Native OpenTofu reporting boundaries", () => {
-	test("keeps names and outcomes without diagnostic or state contents", () => {
+describe("Native OpenTofu reporting boundaries", () => {
+	it("keeps names and outcomes without diagnostic or state contents", () => {
 		// Arrange
 		const events = [
 			{ type: "diagnostic", diagnostic: { detail: "private-canary" } },
@@ -37,7 +37,7 @@ suite("Native OpenTofu reporting boundaries", () => {
 		assert.ok(!result.xml.includes("private-canary"));
 	});
 
-	test("preserves a cleanup failure after a passing assertion", () => {
+	it("preserves a cleanup failure after a passing assertion", () => {
 		// Arrange
 		const success = {
 			status: "pass",
@@ -91,7 +91,7 @@ suite("Native OpenTofu reporting boundaries", () => {
 			],
 		],
 	]) {
-		test(`rejects ${name}`, () => {
+		it(`rejects ${name}`, () => {
 			// Arrange
 			const stream = events.map((event) => JSON.stringify(event)).join("\n");
 			// Act

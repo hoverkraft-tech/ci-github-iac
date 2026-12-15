@@ -55,7 +55,7 @@ runs:
         VM_DIRECTORY: ${{ inputs.vm }}
       with:
         script: |
-          const { VirtualMachine } = require(`${process.env.ACTION_PATH}/../_internal/runtime.cjs`);
+          const { VirtualMachine } = require(`${process.env.ACTION_PATH}/../_internal/VirtualMachine.cjs`);
 
           try {
             await new VirtualMachine(process.env.VM_DIRECTORY, { exec, io }).destroy();

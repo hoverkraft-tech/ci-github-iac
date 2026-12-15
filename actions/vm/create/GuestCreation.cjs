@@ -1,6 +1,6 @@
 const fs = require("node:fs");
 const { run } = require("../_internal/command.cjs");
-const { Workspace } = require("../_internal/workspace.cjs");
+const { Workspace } = require("../_internal/Workspace.cjs");
 
 class GuestCreation {
 	constructor(config, startupTimeout = 10) {

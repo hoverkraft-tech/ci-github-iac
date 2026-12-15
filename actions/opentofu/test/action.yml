@@ -96,7 +96,7 @@ runs:
         TF_INPUT: "false"
       with:
         script: |
-          const { OpenTofuTests } = require(`${process.env.ACTION_PATH}/opentofu.cjs`);
+          const { OpenTofuTests } = require(`${process.env.ACTION_PATH}/OpenTofuTests.cjs`);
           await new OpenTofuTests(core, exec).run(process.env.MODULE_PATH, process.env.REPORT_DIRECTORY);
 
     - name: Retain OpenTofu native evidence

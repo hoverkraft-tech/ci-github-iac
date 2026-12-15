@@ -3,16 +3,16 @@ import * as io from "@actions/io";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { suite, test } from "node:test";
-import { VirtualMachine } from "../../_internal/runtime.cjs";
+import { describe, it } from "node:test";
+import { VirtualMachine } from "../../_internal/VirtualMachine.cjs";
 import { limaFixture, qemuFixture } from "../../../../tests/helpers/vm.cjs";
 
 // Copy the ESM namespace so tests can mock the injected helper.
 const exec = { ...execToolkit };
 const helpers = { exec, io };
 
-suite("vm/destroy", () => {
-	test("shared, unmanaged and symlinked runtimes are rejected", async (t) => {
+describe("vm/destroy", () => {
+	it("shared, unmanaged and symlinked runtimes are rejected", async (t) => {
 		// Arrange
 		const { root, vm } = limaFixture(t, { exec, io });
 		for (const directory of ["", root, "/tmp/not-owned"]) {
@@ -44,7 +44,7 @@ suite("vm/destroy", () => {
 		assert.ok(fs.existsSync(path.join(root, "guest.yml")));
 	});
 
-	test("an empty runtime can be destroyed without installed Lima", async (t) => {
+	it("an empty runtime can be destroyed without installed Lima", async (t) => {
 		// Arrange
 		const { vm } = limaFixture(t, { exec, io });
 		const command = t.mock.method(exec, "exec");
@@ -57,7 +57,7 @@ suite("vm/destroy", () => {
 		assert.equal(fs.existsSync(vm.home), false);
 	});
 
-	test("failed destruction preserves recovery access", async (t) => {
+	it("failed destruction preserves recovery access", async (t) => {
 		// Arrange
 		const { vm } = limaFixture(t, { exec, io });
 		fs.writeFileSync(vm.sshConfig, "synthetic recovery configuration");
@@ -74,7 +74,7 @@ suite("vm/destroy", () => {
 			"synthetic recovery configuration",
 		);
 	});
-	test("QEMU runtime selection rejects unmanaged paths and unsafe ownership", async (t) => {
+	it("QEMU runtime selection rejects unmanaged paths and unsafe ownership", async (t) => {
 		// Arrange
 		const { vm, root } = qemuFixture(t, { exec, io });
 
@@ -108,7 +108,7 @@ suite("vm/destroy", () => {
 		assert.ok(fs.existsSync(path.join(root, "key")));
 	});
 
-	test("cleanup never signals another process or deletes its recovery files", async (t) => {
+	it("cleanup never signals another process or deletes its recovery files", async (t) => {
 		// Arrange
 		const { vm } = qemuFixture(t, { exec, io });
 		fs.writeFileSync(path.join(vm.home, "pid"), String(process.pid));

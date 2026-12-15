@@ -62,7 +62,7 @@ inventory; Molecule's target and sequence are configured by the scenario.
 
 Call common `publish-ci-reports` once after all producers to publish the consolidated
 report, then use a separate `CI complete` gate. Producers need `actions: read`.
-The maintained [VM test workflow](../../../.github/workflows/__test-actions-vm-test.yml) also
+The maintained [VM test workflow](../../../.github/workflows/__test-action-vm-test.yml) also
 covers failures and repeated tests. No consumer Makefile is required.
 
 ### Runner and configuration

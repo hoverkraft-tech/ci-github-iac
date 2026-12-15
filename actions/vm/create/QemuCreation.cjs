@@ -2,8 +2,8 @@ const fs = require("node:fs");
 const net = require("node:net");
 const path = require("node:path");
 const { setTimeout: delay } = require("node:timers/promises");
-const { GuestCreation } = require("./creation.cjs");
-const { Workspace } = require("../_internal/workspace.cjs");
+const { GuestCreation } = require("./GuestCreation.cjs");
+const { Workspace } = require("../_internal/Workspace.cjs");
 const { run } = require("../_internal/command.cjs");
 
 function fields(value, allowed) {

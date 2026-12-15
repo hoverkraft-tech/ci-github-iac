@@ -1,82 +1,48 @@
-<!-- markdownlint-disable-next-line first-line-heading -->
-<div align="center" width="100%">
+# Continuous Integration - GitHub - IaC
 
-# <img src=".github/logo.svg" width="60px" align="center" alt="Infrastructure as Code logo" /> Continuous Integration - GitHub - IaC
+<div align="center">
+  <img src=".github/logo.svg" width="60" alt="CI GitHub IaC logo" />
+</div>
 
 ![GitHub Verified Creator](https://img.shields.io/badge/GitHub-Verified_Creator-4493F8?logo=github)
 [![Continuous Integration](https://github.com/hoverkraft-tech/ci-github-iac/actions/workflows/__main-ci.yml/badge.svg)](https://github.com/hoverkraft-tech/ci-github-iac/actions/workflows/__main-ci.yml)
+[![GitHub tag](https://img.shields.io/github/tag/hoverkraft-tech/ci-github-iac?include_prereleases=&sort=semver&color=blue)](https://github.com/hoverkraft-tech/ci-github-iac/releases/)
 [![License](https://img.shields.io/badge/License-MIT-blue)](#license)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
-</div>
-
----
-
 ## Overview
 
-GitHub Actions for validating Ansible and testing infrastructure changes in disposable virtual machines.
-Create a VM from your configuration, run your checks, publish test
-reports, and verify that the VM is removed afterward.
+Run Ansible playbooks, Molecule scenarios and OpenTofu tests from GitHub Actions.
+For VM tests, [create a disposable guest](actions/vm/create/README.md#compose-the-vm-actions),
+check it with Goss and remove it in the same job.
 
-Your repository supplies the guest configuration and test scenario. The actions
-handle VM operations and reporting; your workflow controls their sequence and
-can run several test steps against the same guest.
+## Prerequisites
+
+Use GitHub.com and a runner that supports same-repository `$/` references.
+Pin external actions and workflows to a reviewed commit SHA.
+
+Use a Linux runner with your tests and their pinned dependencies. For VM
+jobs, use an ephemeral x86-64 runner with KVM and network access.
 
 ## Actions
 
-### Ansible
+### Ansible and OpenTofu
 
-#### - [Test Ansible](actions/ansible/test/README.md)
-
-Execute test playbooks and first-party collection sanity through maintained
-Ansible actions. Publish test summaries, annotations, PR comments and report artifacts.
-The action does not require or manage a VM.
-
-#### - [Test Molecule scenarios](actions/ansible/test-molecule/README.md)
-
-Run native Molecule scenarios with pinned tools and published task reports.
-Your scenario defines its target environment, inventory, playbooks and test sequence.
-
-### OpenTofu
-
-#### - [Test OpenTofu](actions/opentofu/test/README.md)
-
-Run native module tests with a pinned runtime and consolidated test reports.
-Your repository supplies the module, tests and disposable provider environment.
+- [Test Ansible](actions/ansible/test/README.md) - Run playbooks and collection sanity checks.
+- [Test Molecule scenarios](actions/ansible/test-molecule/README.md) - Run the scenario defined by your project.
+- [Test OpenTofu](actions/opentofu/test/README.md) - Run native module tests with a pinned runtime.
 
 ### Virtual machines
 
-#### - [Create VM](actions/vm/create/README.md)
-
-Start an isolated VM from a required `vm-config` and roll back resources if
-startup fails. Choose how the VM runs in this step.
-
-#### - [Test VM](actions/vm/test/README.md)
-
-Run Goss assertions against the VM. Collect native JUnit even after test failure
-and publish GitHub summaries, annotations, PR comments and artifacts.
-
-#### - [Destroy VM](actions/vm/destroy/README.md)
-
-Verify guest deletion before removing its private runtime and SSH keys. Failed
-cleanup remains visible and preserves the runtime for a retry.
+- [Create a VM](actions/vm/create/README.md) - Start an isolated guest from your configuration.
+- [Test a VM](actions/vm/test/README.md) - Run Goss assertions and collect JUnit reports.
+- [Destroy a VM](actions/vm/destroy/README.md) - Verify guest deletion and remove private runtime files.
 
 ### Reporting
 
-The [native report retention action](actions/retain-native-reports/README.md)
-stages validated report files for the common reporting workflow. IaC test actions
-invoke it as part of their normal execution.
+- [Retain native reports](actions/retain-native-reports/README.md) - Stage validated results for the shared reporting workflow.
 
 ## Getting started
-
-For Ansible, check out your repository on a Linux runner. Pass its pinned
-Ansible requirements file and test playbook or collection paths to
-[ansible/test](actions/ansible/test/README.md). For integration scenarios, use
-[ansible/test-molecule](actions/ansible/test-molecule/README.md) with your native Molecule configuration.
-
-For VMs, use an ephemeral Linux x86-64 runner with KVM and network access. Check out your
-repository with `persist-credentials: false`, and provide a VM configuration and
-a Goss suite for checks of the installed system.
 
 Compose `vm/create`, `vm/test` and `vm/destroy` in the same job, pinning all three
 to the same reviewed commit SHA. Pass the `vm` output from creation to each test
@@ -86,28 +52,17 @@ after test or reporting failures.
 
 Start with the [workflow example](actions/vm/create/README.md#compose-the-vm-actions).
 The [creation guide](actions/vm/create/README.md#choose-a-backend) explains the
-backend choice and configuration format; testing and cleanup use the same interface.
+backend choice and configuration format.
 Each action's readme documents its inputs, outputs and failure behavior.
 GitHub reporting needs `pull-requests: write` for PR comments. Publish only reports
 suitable for your repository's visibility.
 
-## Documentation
-
-- [Documentation index](docs/README.md)
-- [Architecture: infrastructure test actions](docs/development/adr/0002-infrastructure-test-actions.md)
+See the [documentation index](docs/README.md) for additional guides.
 
 ## Contributing
 
-Read the [contributing guidelines](CONTRIBUTING.md) for development, validation
-and release conventions before opening a pull request.
-
-## Author
-
-**Hoverkraft** · [contact@hoverkraft.cloud](mailto:contact@hoverkraft.cloud)
-
-- Site: [hoverkraft.cloud](https://hoverkraft.cloud)
-- GitHub: [@hoverkraft-tech](https://github.com/hoverkraft-tech)
+See the [contributing guidelines](CONTRIBUTING.md) for local checks and release conventions.
 
 ## License
 
-[MIT](LICENSE) · Copyright © 2026 hoverkraft
+[MIT](LICENSE). Copyright [Hoverkraft](https://hoverkraft.cloud).

@@ -2,11 +2,11 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
-const { suite, test } = require("node:test");
+const { describe, it } = require("node:test");
 const { stageNativeReports } = require("../native-reports.cjs");
 
-suite("native report staging", () => {
-	test("preserves bytes and rejects private files, symlinks and reused destinations", (t) => {
+describe("native report staging", () => {
+	it("preserves bytes and rejects private files, symlinks and reused destinations", (t) => {
 		// Arrange
 		const root = fs.mkdtempSync(path.join(os.tmpdir(), "native-staging-"));
 		t.after(() => fs.rmSync(root, { recursive: true, force: true }));
