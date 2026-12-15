@@ -36,6 +36,9 @@ Pin external actions and workflows to a reviewed commit SHA.
 Use a Linux runner with your tests and their pinned dependencies. For VM
 jobs, use an ephemeral x86-64 runner with KVM and network access.
 
+<!-- workflows:start -->
+<!-- workflows:end -->
+
 <!-- actions:start -->
 
 ## Actions
@@ -66,9 +69,6 @@ jobs, use an ephemeral x86-64 runner with KVM and network access.
 | [VM - Test](actions/vm/test/README.md)       | Run vm tests and retain validated native evidence for consolidated CI reporting. |
 
 <!-- actions:end -->
-
-<!-- workflows:start -->
-<!-- workflows:end -->
 
 ## Getting started
 
