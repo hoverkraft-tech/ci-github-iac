@@ -1,8 +1,14 @@
+<!-- header:start -->
+
 # Continuous Integration - GitHub - IaC
 
 <div align="center">
-  <img src=".github/logo.svg" width="60" alt="CI GitHub IaC logo" />
+  <img src=".github/logo.svg" width="60px" align="center" alt="hoverkraft-tech/ci-github-iac" />
 </div>
+
+---
+
+<!-- header:end -->
 
 ![GitHub Verified Creator](https://img.shields.io/badge/GitHub-Verified_Creator-4493F8?logo=github)
 [![Continuous Integration](https://github.com/hoverkraft-tech/ci-github-iac/actions/workflows/__main-ci.yml/badge.svg)](https://github.com/hoverkraft-tech/ci-github-iac/actions/workflows/__main-ci.yml)
