@@ -24,9 +24,9 @@
 
 ## Overview
 
-Run Ansible playbooks, Molecule scenarios and OpenTofu tests from GitHub Actions.
-For VM tests, [create a disposable guest](actions/vm/create/README.md#compose-the-vm-actions),
-check it with Goss and remove it in the same job.
+This repository provides opinionated GitHub Actions for validating infrastructure
+as code with Ansible, Molecule and OpenTofu. It also supports end-to-end testing
+with Goss in disposable Linux virtual machines.
 
 ## Prerequisites
 
