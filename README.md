@@ -3,7 +3,7 @@
 # Continuous Integration - GitHub - IaC
 
 <div align="center">
-  <img src=".github/logo.svg" width="60px" align="center" alt="hoverkraft-tech/ci-github-iac" />
+  <img src=".github/logo.svg" width="60px" align="center" alt="Logo for Continuous Integration - GitHub - IaC" />
 </div>
 
 ---

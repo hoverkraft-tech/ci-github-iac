@@ -27,7 +27,7 @@ lint-fix: ## Execute linting and fix
 		-e FIX_SHELL_SHFMT=true \
 	)
 
-docs: ## Generate action and public workflow documentation
+docs: ## Generate the README catalog and component guides
 	@set -eu; \
 	GITHUB_TOKEN="$$(gh auth token)"; \
 	export GITHUB_TOKEN; \
@@ -35,8 +35,8 @@ docs: ## Generate action and public workflow documentation
 		-v "$(CURDIR):/workspace" \
 		-u "$(HOST_UID):$(HOST_GID)" \
 		-e GITHUB_TOKEN \
-		ghcr.io/hoverkraft-tech/ci-dokumentor/cli:0.6.0 \
-		generate --source "actions/**/action.{yml,yaml}" ".github/workflows/!(__*).{yml,yaml}"
+		ghcr.io/hoverkraft-tech/ci-dokumentor/cli:0.7.0 \
+		generate --source README.md "actions/**/action.{yml,yaml}" ".github/workflows/!(__*).{yml,yaml}"
 
 #############################
 # Helpers
