@@ -22,11 +22,13 @@
 
 <!-- badges:end -->
 
+<!-- overview:start -->
+
 ## Overview
 
-This repository provides opinionated GitHub Actions for validating infrastructure
-as code with Ansible, Molecule and OpenTofu. It also supports end-to-end testing
-with Goss in disposable Linux virtual machines.
+Reusable infrastructure validation and disposable VM end-to-end workflows
+
+<!-- overview:end -->
 
 ## Prerequisites
 
