@@ -6,9 +6,15 @@
 
 ![GitHub Verified Creator](https://img.shields.io/badge/GitHub-Verified_Creator-4493F8?logo=github)
 [![Continuous Integration](https://github.com/hoverkraft-tech/ci-github-iac/actions/workflows/__main-ci.yml/badge.svg)](https://github.com/hoverkraft-tech/ci-github-iac/actions/workflows/__main-ci.yml)
-[![GitHub tag](https://img.shields.io/github/tag/hoverkraft-tech/ci-github-iac?include_prereleases=&sort=semver&color=blue)](https://github.com/hoverkraft-tech/ci-github-iac/releases/)
-[![License](https://img.shields.io/badge/License-MIT-blue)](#license)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
+
+<!-- badges:start -->
+
+[![Release](https://img.shields.io/github/v/release/hoverkraft-tech/ci-github-iac)](https://github.com/hoverkraft-tech/ci-github-iac/releases)
+[![License](https://img.shields.io/github/license/hoverkraft-tech/ci-github-iac)](http://choosealicense.com/licenses/mit/)
+[![Stars](https://img.shields.io/github/stars/hoverkraft-tech/ci-github-iac?style=social)](https://img.shields.io/github/stars/hoverkraft-tech/ci-github-iac?style=social)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/hoverkraft-tech/ci-github-iac/blob/main/CONTRIBUTING.md)
+
+<!-- badges:end -->
 
 ## Overview
 
@@ -24,23 +30,39 @@ Pin external actions and workflows to a reviewed commit SHA.
 Use a Linux runner with your tests and their pinned dependencies. For VM
 jobs, use an ephemeral x86-64 runner with KVM and network access.
 
+<!-- actions:start -->
+
 ## Actions
 
-### Ansible and OpenTofu
+| Action                                                               | Description                                                                  |
+| -------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| [Retain native IaC reports](actions/retain-native-reports/README.md) | Stage only bounded native XML files and finalize the common report contract. |
 
-- [Test Ansible](actions/ansible/test/README.md) - Run playbooks and collection sanity checks.
-- [Test Molecule scenarios](actions/ansible/test-molecule/README.md) - Run the scenario defined by your project.
-- [Test OpenTofu](actions/opentofu/test/README.md) - Run native module tests with a pinned runtime.
+### Ansible
 
-### Virtual machines
+| Action                                                             | Description                                                                            |
+| ------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| [Ansible - Test Molecule](actions/ansible/test-molecule/README.md) | Run molecule tests and retain validated native evidence for consolidated CI reporting. |
+| [Ansible - Test](actions/ansible/test/README.md)                   | Run Ansible tests and retain validated native evidence for consolidated CI reporting.  |
 
-- [Create a VM](actions/vm/create/README.md) - Start an isolated guest from your configuration.
-- [Test a VM](actions/vm/test/README.md) - Run Goss assertions and collect JUnit reports.
-- [Destroy a VM](actions/vm/destroy/README.md) - Verify guest deletion and remove private runtime files.
+### OpenTofu
 
-### Reporting
+| Action                                             | Description                                                                            |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| [OpenTofu - Test](actions/opentofu/test/README.md) | Run opentofu tests and retain validated native evidence for consolidated CI reporting. |
 
-- [Retain native reports](actions/retain-native-reports/README.md) - Stage validated results for the shared reporting workflow.
+### VM
+
+| Action                                       | Description                                                                      |
+| -------------------------------------------- | -------------------------------------------------------------------------------- |
+| [VM - Create](actions/vm/create/README.md)   | Create an isolated disposable VM, rolling back resources if startup fails.       |
+| [VM - Destroy](actions/vm/destroy/README.md) | Delete an owned VM, verify deletion and remove its runtime directory.            |
+| [VM - Test](actions/vm/test/README.md)       | Run vm tests and retain validated native evidence for consolidated CI reporting. |
+
+<!-- actions:end -->
+
+<!-- workflows:start -->
+<!-- workflows:end -->
 
 ## Getting started
 
@@ -59,10 +81,27 @@ suitable for your repository's visibility.
 
 See the [documentation index](docs/README.md) for additional guides.
 
+<!-- contributing:start -->
+
 ## Contributing
 
-See the [contributing guidelines](CONTRIBUTING.md) for local checks and release conventions.
+Contributions are welcome! Please see the [contributing guidelines](https://github.com/hoverkraft-tech/ci-github-iac/blob/main/CONTRIBUTING.md) for more details.
+
+<!-- contributing:end -->
+
+<!-- security:start -->
+<!-- security:end -->
+
+<!-- license:start -->
 
 ## License
 
-[MIT](LICENSE). Copyright [Hoverkraft](https://hoverkraft.cloud).
+This project is licensed under the MIT License.
+
+SPDX-License-Identifier: MIT
+
+Copyright © 2026 hoverkraft-tech
+
+For more details, see the [license](http://choosealicense.com/licenses/mit/).
+
+<!-- license:end -->
