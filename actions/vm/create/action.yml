@@ -8,7 +8,7 @@
 # actions use that reference to select the matching implementation automatically.
 #
 # After checkout, supply your VM configuration and a
-# [Goss suite](../../../tests/fixture/goss/valid.yaml):
+# [Goss suite](https://github.com/hoverkraft-tech/ci-github-iac/blob/main/tests/fixture/goss/valid.yaml):
 #
 # ```yaml
 # - name: Create VM
@@ -36,7 +36,7 @@
 #
 # Call common `publish-ci-reports` once after all producers to publish the consolidated
 # report, then use a separate `CI complete` gate. Producers need `actions: read`.
-# The maintained [VM test workflow](../../../.github/workflows/__test-action-vm-test.yml) also
+# The maintained [VM test workflow](https://github.com/hoverkraft-tech/ci-github-iac/blob/main/.github/workflows/__test-action-vm-test.yml) also
 # covers failures and repeated tests. No consumer Makefile is required.
 #
 # ### Runner and configuration
@@ -63,7 +63,7 @@
 # #### Lima
 #
 # Omit `backend` or set it to `lima`. The
-# [test fixture](../../../tests/fixture/lima.yml) provides a digest-pinned Ubuntu
+# [test fixture](https://github.com/hoverkraft-tech/ci-github-iac/blob/main/tests/fixture/lima.yml) provides a digest-pinned Ubuntu
 # configuration. The action installs Lima and QEMU and starts the guest in plain
 # mode: host mounts, SSH agent forwarding and dynamic port forwarding are disabled.
 # Provisioning defined in the configuration still runs. Lima tools can use the

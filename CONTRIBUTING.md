@@ -176,9 +176,9 @@ After successful push or manual main CI, the shared `release-actions` workflow r
 documentation and opens or updates its documentation PR, using squash merging.
 Tag pushes and manual main CI runs refresh all action references. Internal `__`
 workflows are excluded from generation. Documentation automation uses the same app,
-with contents, pull request and workflow write permissions. Successful main-branch
-documentation generation sends its artifact to the public documentation portal
-through `public-docs/sync-docs-dispatcher.yml`.
+with contents, pull request and workflow write permissions. After a successful
+run on the default branch or a tag, the workflow sends the documentation
+artifact to the public portal through `public-docs/sync-docs-dispatcher.yml`.
 
 Renovate updates the Goss version and archive SHA-256 together using the
 `github-release-attachments` datasource. Review the Ubuntu image URL and SHA-256
@@ -249,12 +249,12 @@ public options solely for testing.
 
 ## Project artwork
 
-The [project logo](.github/logo.svg) and [social preview](.github/social-preview.svg)
+The [project logo](.github/logo.svg) and [social preview](https://github.com/hoverkraft-tech/ci-github-iac/blob/main/.github/social-preview.svg)
 use [Hoverkraft's project template](https://github.com/hoverkraft-tech/branding/blob/c2090278bc389b170ac04dcc7685eabb87eca032/brand/identity/logos/logo-project.svg).
 Preserve its square geometry, wave and colors. The white icon combines connected
 infrastructure nodes with code brackets. The preview uses outlined Inter lettering
 so rendering does not depend on installed fonts. Keep the
-[1280 × 640 PNG export](.github/social-preview.png) aligned with the SVG source.
+[1280 × 640 PNG export](https://github.com/hoverkraft-tech/ci-github-iac/blob/main/.github/social-preview.png) aligned with the SVG source.
 The preview embeds the logo geometry to remain self-contained; it is excluded
 from code duplication checks.
 

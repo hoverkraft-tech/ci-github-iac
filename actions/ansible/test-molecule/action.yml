@@ -22,7 +22,7 @@
 # in that file. The action supplies no base configuration, inventory or reboot step.
 # Use a workflow matrix to test multiple scenarios. The selected scenario must
 # produce native Ansible JUnit task reports; empty report sets fail.
-# The [local fixture](../../../tests/fixture/molecule/local/molecule.yml) runs
+# The [local fixture](https://github.com/hoverkraft-tech/ci-github-iac/blob/main/tests/fixture/molecule/local/molecule.yml) runs
 # without a VM. Molecule's [container examples](https://docs.ansible.com/projects/molecule/examples/)
 # show how scenarios can manage container targets.
 #
@@ -51,7 +51,7 @@
 # When a scenario needs a full OS, [vm/create](../../vm/create/README.md) can create
 # it in the same job. Pass its `ssh-config` and `name` outputs through step environment
 # variables referenced by your scenario's inventory. The
-# [QEMU fixture](../../../tests/fixture/molecule/smoke/molecule.yml) demonstrates
+# [QEMU fixture](https://github.com/hoverkraft-tech/ci-github-iac/blob/main/tests/fixture/molecule/smoke/molecule.yml) demonstrates
 # this connection and chooses to test reboot persistence. No VM input is required.
 # Keep [vm/destroy](../../vm/destroy/README.md) in an `always()` workflow step;
 # a scenario targeting an externally created VM must not destroy it itself.
