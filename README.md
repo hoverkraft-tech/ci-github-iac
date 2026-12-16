@@ -38,6 +38,14 @@ Use a Linux runner with your tests and their pinned dependencies. For VM
 jobs, use an ephemeral x86-64 runner with KVM and network access.
 
 <!-- workflows:start -->
+
+## Reusable workflows
+
+| Workflow                                                                | Description                                                                        |
+| ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| [Terraform - Continuous Integration](.github/workflows/terraform-ci.md) | Validate Terraform modules on pull requests, main pushes and before releases.      |
+| [Terraform - Update documentation](.github/workflows/terraform-docs.md) | Regenerate module references after successful CI on a trusted default-branch push. |
+
 <!-- workflows:end -->
 
 <!-- actions:start -->
@@ -60,6 +68,13 @@ jobs, use an ephemeral x86-64 runner with KVM and network access.
 | Action                                             | Description                                                                            |
 | -------------------------------------------------- | -------------------------------------------------------------------------------------- |
 | [OpenTofu - Test](actions/opentofu/test/README.md) | Run opentofu tests and retain validated native evidence for consolidated CI reporting. |
+
+### Terraform
+
+| Action                                                                          | Description                                                                                  |
+| ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| [Terraform - Generate documentation](actions/terraform/generate-docs/README.md) | Generate and inject Terraform module references into readme files.                           |
+| [Terraform - Validate](actions/terraform/validate/README.md)                    | Check formatting and validate tracked Terraform modules without initializing their backends. |
 
 ### VM
 

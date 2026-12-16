@@ -69,3 +69,11 @@ jobs:
       actions: read
       contents: read
     uses: $/.github/workflows/__test-action-retain-native-reports.yml
+  test-action-terraform-validate:
+    permissions:
+      contents: read
+    uses: $/.github/workflows/__test-action-terraform-validate.yml
+  test-action-terraform-generate-docs:
+    permissions:
+      contents: read
+    uses: $/.github/workflows/__test-action-terraform-generate-docs.yml
