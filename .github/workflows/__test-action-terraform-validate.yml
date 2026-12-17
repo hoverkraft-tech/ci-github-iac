@@ -8,6 +8,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
+      actions: read
       contents: read
     strategy:
       fail-fast: false
@@ -39,13 +40,45 @@ jobs:
         uses: $/actions/terraform/validate
         with:
           working-directory: tests/fixture/terraform
-      - name: Assert - Verify outcome
+      - name: Assert - Download Terraform report
+        if: ${{ !cancelled() && steps.validate.outputs.report-artifact-id != '' }}
+        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@8a59f38999bcf4993b2edcaa43522d5d3d39078f # 7.0.2
+        with:
+          artifact-ids: ${{ steps.validate.outputs.report-artifact-id }}
+          path: ${{ runner.temp }}/terraform-reports
+      - name: Assert - Verify outcome and lint diagnostics
+        id: verify
         if: always()
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           SCENARIO: ${{ matrix.result }}
           OUTCOME: ${{ steps.validate.outcome }}
+          EVIDENCE_DIRECTORY: ${{ runner.temp }}/terraform-reports
         with:
           script: |
             const assert = require('node:assert/strict');
-            assert.equal(process.env.OUTCOME, process.env.SCENARIO === 'success' ? 'success' : 'failure');
+            const { PublishedReports } = require('./tests/helpers/published-reports.cjs');
+            const { SCENARIO, OUTCOME } = process.env;
+            assert.equal(OUTCOME, SCENARIO === 'success' ? 'success' : 'failure');
+            const [report] = await new PublishedReports(context).read(1);
+            assert.equal(report.result.outcome, OUTCOME);
+            assert.deepEqual(report.result.errors, []);
+            const [lint] = report.result.reports;
+            assert.equal(lint.kind, 'lint');
+            const expected = {
+              'formatting-failure': 'main.tf',
+              'validation-failure': 'nested/main.tf',
+            }[SCENARIO];
+            assert.equal(lint.issues, expected ? 1 : 0);
+            if (expected) {
+              const { diagnostics } = JSON.parse(report.text);
+              assert.equal(diagnostics[0].severity, 'ERROR');
+              assert.equal(diagnostics[0].location.path, expected);
+              assert.ok(diagnostics[0].location.range.start.line > 0);
+              assert.doesNotMatch(report.text, /var\.undeclared|snippet|detail/);
+            }
+      - name: Cleanup - Discard verified negative fixtures
+        if: ${{ steps.verify.outcome == 'success' && steps.validate.outcome == 'failure' }}
+        uses: hoverkraft-tech/ci-github-common/actions/quality/discard-report-fixtures@8a59f38999bcf4993b2edcaa43522d5d3d39078f # 7.0.2
+        with:
+          artifact-ids: ${{ steps.validate.outputs.report-artifact-id }}

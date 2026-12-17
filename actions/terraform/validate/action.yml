@@ -1,6 +1,9 @@
 # Check formatting and validate every tracked Terraform module below the selected directory.
 # Initialization disables the backend and never plans or applies infrastructure.
 # Provider and module downloads use the consumer configuration and lockfiles.
+# Common retains formatting findings and validation diagnostics as a lint report,
+# including on failure. Only summaries, severity and source locations are shared.
+# Call publish-ci-reports once after all checks to publish annotations and a summary.
 # Run on a fresh Linux checkout without production credentials. Invalid modules,
 # formatting drift, initialization errors and an empty module selection fail the action.
 ---
@@ -17,6 +20,10 @@ inputs:
   terraform-version:
     description: Terraform version used for formatting, initialization and validation.
     default: "1.17.2"
+outputs:
+  report-artifact-id:
+    description: Artifact ID for the Terraform lint report.
+    value: ${{ steps.reports.outputs.artifact-id }}
 runs:
   using: composite
   steps:
@@ -33,6 +40,7 @@ runs:
         terraform_wrapper: false
 
     - name: Validate tracked modules
+      id: validate
       uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
       env:
         ACTION_PATH: ${{ github.action_path }}
@@ -41,18 +49,37 @@ runs:
         TF_INPUT: "false"
       with:
         script: |
+          const fs = require('node:fs');
           const path = require('node:path');
-          const { discoverModules } = require(path.join(process.env.ACTION_PATH, '../_internal/modules.cjs'));
-          const cwd = process.env.WORKING_DIRECTORY;
-          const modules = await discoverModules(exec, cwd);
-          await exec.exec('terraform', ['fmt', '-check', '-recursive'], { cwd });
-          for (const module of modules) {
-            const options = { cwd: path.join(cwd, module) };
-            core.startGroup(`Validate ${module}`);
-            try {
-              await exec.exec('terraform', ['init', '-backend=false', '-input=false', '-no-color'], options);
-              await exec.exec('terraform', ['validate', '-no-color'], options);
-            } finally {
-              core.endGroup();
-            }
+          const { TerraformValidation } = require(path.join(process.env.ACTION_PATH, 'TerraformValidation.cjs'));
+          const validation = new TerraformValidation(core, exec);
+          const directory = fs.mkdtempSync(path.join(process.env.RUNNER_TEMP, 'terraform-lint-'));
+          core.setOutput('directory', directory);
+          try {
+            await validation.run(process.env.WORKING_DIRECTORY);
+          } finally {
+            fs.writeFileSync(path.join(directory, 'terraform.rdjson'), JSON.stringify({ diagnostics: validation.diagnostics }));
           }
+
+    - name: Retain Terraform diagnostics
+      id: reports
+      if: ${{ !cancelled() && steps.validate.outputs.directory != '' }}
+      uses: hoverkraft-tech/ci-github-common/actions/quality/prepare-ci-reports@8a59f38999bcf4993b2edcaa43522d5d3d39078f # 7.0.2
+      with:
+        directory: ${{ steps.validate.outputs.directory }}
+        outcome: ${{ steps.validate.outcome }}
+        definition: |
+          {
+            "name": "Terraform validation",
+            "project": ${{ toJSON(steps.directory.outputs.workspace-relative-path) }},
+            "variant": { "runtime": ${{ toJSON(inputs.terraform-version) }} },
+            "reports": [{ "kind": "lint" }]
+          }
+
+    - name: Clean up Terraform report
+      if: ${{ always() && steps.validate.outputs.directory != '' }}
+      uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+      env:
+        REPORT_DIRECTORY: ${{ steps.validate.outputs.directory }}
+      with:
+        script: await io.rmRF(process.env.REPORT_DIRECTORY);

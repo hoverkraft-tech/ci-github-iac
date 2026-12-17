@@ -19,6 +19,7 @@ Generate Terraform module reference sections using the official terraform-docs C
 Existing readme content outside BEGIN_TF_DOCS/END_TF_DOCS markers is preserved.
 Tracked modules are discovered recursively below working-directory. Lockfile data is
 excluded so documentation does not depend on prior provider initialization.
+Run from the selected root so its .terraform-docs.yml also applies to nested modules.
 This action only edits the checkout; callers own committing or publishing changes.
 
 <!-- overview:end -->
@@ -27,7 +28,7 @@ This action only edits the checkout; callers own committing or publishing change
 ## Usage
 
 ```yaml
-- uses: hoverkraft-tech/ci-github-iac/actions/terraform/generate-docs@5f019daff2041772da092a83d05c34590e2c24d5 # refactor/unified-ci-reporting
+- uses: hoverkraft-tech/ci-github-iac/actions/terraform/generate-docs@7148b793f9c8333363ca5eca9c8c9c149c076b3d # refactor/unified-ci-reporting
   with:
     # Checkout-relative root containing Terraform modules to document.
     # Default: `.`

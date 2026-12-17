@@ -2,6 +2,8 @@
 # Call this workflow with contents: read. It checks formatting and runs init with
 # backend access disabled, then validate for every tracked module. No credentials,
 # plans or applies are required. Runtime failures remain failed checks.
+# The validation action retains lint diagnostics. Group this workflow with
+# Common's linter, then call publish-ci-reports once after all checks.
 ---
 name: Terraform - Continuous Integration
 on:

@@ -17,6 +17,8 @@ Validate Terraform modules on pull requests, main pushes and before releases.
 Call this workflow with contents: read. It checks formatting and runs init with
 backend access disabled, then validate for every tracked module. No credentials,
 plans or applies are required. Runtime failures remain failed checks.
+The validation action retains lint diagnostics. Group this workflow with
+Common's linter, then call publish-ci-reports once after all checks.
 
 ### Permissions
 
@@ -36,7 +38,7 @@ on:
 permissions: {}
 jobs:
   terraform-ci:
-    uses: hoverkraft-tech/ci-github-iac/.github/workflows/terraform-ci.yml@5f019daff2041772da092a83d05c34590e2c24d5 # refactor/unified-ci-reporting
+    uses: hoverkraft-tech/ci-github-iac/.github/workflows/terraform-ci.yml@7148b793f9c8333363ca5eca9c8c9c149c076b3d # refactor/unified-ci-reporting
     permissions:
       contents: read
     with:

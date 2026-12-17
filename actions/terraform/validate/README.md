@@ -18,6 +18,9 @@ Check formatting and validate tracked Terraform modules without initializing the
 Check formatting and validate every tracked Terraform module below the selected directory.
 Initialization disables the backend and never plans or applies infrastructure.
 Provider and module downloads use the consumer configuration and lockfiles.
+Common retains formatting findings and validation diagnostics as a lint report,
+including on failure. Only summaries, severity and source locations are shared.
+Call publish-ci-reports once after all checks to publish annotations and a summary.
 Run on a fresh Linux checkout without production credentials. Invalid modules,
 formatting drift, initialization errors and an empty module selection fail the action.
 
@@ -27,7 +30,7 @@ formatting drift, initialization errors and an empty module selection fail the a
 ## Usage
 
 ```yaml
-- uses: hoverkraft-tech/ci-github-iac/actions/terraform/validate@5f019daff2041772da092a83d05c34590e2c24d5 # refactor/unified-ci-reporting
+- uses: hoverkraft-tech/ci-github-iac/actions/terraform/validate@7148b793f9c8333363ca5eca9c8c9c149c076b3d # refactor/unified-ci-reporting
   with:
     # Checkout-relative root containing one or more Terraform modules.
     # Default: `.`
@@ -50,6 +53,13 @@ formatting drift, initialization errors and an empty module selection fail the a
 
 <!-- inputs:end -->
 <!-- outputs:start -->
+
+## Outputs
+
+| **Output**               | **Description**                            |
+| ------------------------ | ------------------------------------------ |
+| **`report-artifact-id`** | Artifact ID for the Terraform lint report. |
+
 <!-- outputs:end -->
 <!-- badges:start -->
 
