@@ -18,6 +18,9 @@ Check formatting and validate tracked Terraform modules without initializing the
 Check formatting and validate every tracked Terraform module below the selected directory.
 Initialization disables the backend and never plans or applies infrastructure.
 Provider and module downloads use the consumer configuration and lockfiles.
+Pin the CLI with a terraform entry in the repository root's `.tool-versions`.
+An explicit terraform-version overrides the pin. Without either, the action
+uses its default CLI version. Reports record the installed version.
 Common retains formatting findings and validation diagnostics as a lint report,
 including on failure. Only summaries, severity and source locations are shared.
 Call publish-ci-reports once after all checks to publish annotations and a summary.
@@ -30,15 +33,14 @@ formatting drift, initialization errors and an empty module selection fail the a
 ## Usage
 
 ```yaml
-- uses: hoverkraft-tech/ci-github-iac/actions/terraform/validate@e2f112761d563bb7f4b84d493168aead78669bbe # refactor/unified-ci-reporting
+- uses: hoverkraft-tech/ci-github-iac/actions/terraform/validate@f321a301bfc8103dcba41a624b796c02963ad91a # refactor/unified-ci-reporting
   with:
     # Checkout-relative root containing one or more Terraform modules.
     # Default: `.`
     working-directory: .
 
-    # Terraform version used for formatting, initialization and validation.
-    # Default: `1.17.2`
-    terraform-version: 1.17.2
+    # Override the Terraform CLI version from the root .tool-versions file.
+    terraform-version: ""
 ```
 
 <!-- usage:end -->
@@ -49,7 +51,7 @@ formatting drift, initialization errors and an empty module selection fail the a
 | **Input**               | **Description**                                                       | **Required** | **Default** |
 | ----------------------- | --------------------------------------------------------------------- | ------------ | ----------- |
 | **`working-directory`** | Checkout-relative root containing one or more Terraform modules.      | **false**    | `.`         |
-| **`terraform-version`** | Terraform version used for formatting, initialization and validation. | **false**    | `1.17.2`    |
+| **`terraform-version`** | Override the Terraform CLI version from the root .tool-versions file. | **false**    | -           |
 
 <!-- inputs:end -->
 <!-- outputs:start -->

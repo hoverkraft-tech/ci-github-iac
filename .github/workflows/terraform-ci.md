@@ -17,6 +17,8 @@ Validate Terraform modules on pull requests, main pushes and before releases.
 Call this workflow with contents: read. It checks formatting and runs init with
 backend access disabled, then validate for every tracked module. No credentials,
 plans or applies are required. Runtime failures remain failed checks.
+Omit terraform-version to use the root `.tool-versions` pin or the validation
+action's default when the repository has no Terraform pin.
 The validation action retains lint diagnostics. Group this workflow with
 Common's linter, then call publish-ci-reports once after all checks.
 
@@ -38,7 +40,7 @@ on:
 permissions: {}
 jobs:
   terraform-ci:
-    uses: hoverkraft-tech/ci-github-iac/.github/workflows/terraform-ci.yml@e2f112761d563bb7f4b84d493168aead78669bbe # refactor/unified-ci-reporting
+    uses: hoverkraft-tech/ci-github-iac/.github/workflows/terraform-ci.yml@f321a301bfc8103dcba41a624b796c02963ad91a # refactor/unified-ci-reporting
     permissions:
       contents: read
     with:
@@ -46,9 +48,8 @@ jobs:
       # Default: `.`
       working-directory: .
 
-      # Terraform runtime version.
-      # Default: `1.17.2`
-      terraform-version: 1.17.2
+      # Override the Terraform CLI version from the root .tool-versions file.
+      terraform-version: ""
 ```
 
 <!-- usage:end -->
@@ -58,10 +59,10 @@ jobs:
 
 ### Workflow Call Inputs
 
-| **Input**               | **Description**                                      | **Required** | **Type**   | **Default** |
-| ----------------------- | ---------------------------------------------------- | ------------ | ---------- | ----------- |
-| **`working-directory`** | Checkout-relative root containing Terraform modules. | **false**    | **string** | `.`         |
-| **`terraform-version`** | Terraform runtime version.                           | **false**    | **string** | `1.17.2`    |
+| **Input**               | **Description**                                                       | **Required** | **Type**   | **Default** |
+| ----------------------- | --------------------------------------------------------------------- | ------------ | ---------- | ----------- |
+| **`working-directory`** | Checkout-relative root containing Terraform modules.                  | **false**    | **string** | `.`         |
+| **`terraform-version`** | Override the Terraform CLI version from the root .tool-versions file. | **false**    | **string** | -           |
 
 <!-- inputs:end -->
 <!-- outputs:start -->
