@@ -14,6 +14,12 @@ jobs:
       fail-fast: false
       matrix:
         result: [success, formatting-failure, validation-failure, empty]
+        include:
+          - result: success
+            pin: "1.3.1"
+          - result: validation-failure
+            pin: "1.17.2"
+            override: "1.3.1"
     steps:
       - name: Arrange - Checkout synthetic module
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -23,9 +29,11 @@ jobs:
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           SCENARIO: ${{ matrix.result }}
+          PIN: ${{ matrix.pin }}
         with:
           script: |
             const fs = require('node:fs');
+            if (process.env.PIN) fs.writeFileSync('.tool-versions', `terraform-docs 0.25.1\nterraform   ${process.env.PIN}\n`);
             const file = 'tests/fixture/terraform/main.tf';
             const source = fs.readFileSync(file, 'utf8');
             if (process.env.SCENARIO === 'formatting-failure') fs.writeFileSync(file, source.replace('value       =', 'value='));
@@ -40,6 +48,7 @@ jobs:
         uses: $/actions/terraform/validate
         with:
           working-directory: tests/fixture/terraform
+          terraform-version: ${{ matrix.override }}
       - name: Assert - Download Terraform report
         if: ${{ !cancelled() && steps.validate.outputs.report-artifact-id != '' }}
         uses: hoverkraft-tech/ci-github-common/actions/download-artifact@8a59f38999bcf4993b2edcaa43522d5d3d39078f # 7.0.2
@@ -53,6 +62,7 @@ jobs:
         env:
           SCENARIO: ${{ matrix.result }}
           OUTCOME: ${{ steps.validate.outcome }}
+          EXPECTED_VERSION: ${{ matrix.override || matrix.pin }}
           EVIDENCE_DIRECTORY: ${{ runner.temp }}/terraform-reports
         with:
           script: |
@@ -62,6 +72,7 @@ jobs:
             assert.equal(OUTCOME, SCENARIO === 'success' ? 'success' : 'failure');
             const [report] = await new PublishedReports(context).read(1);
             assert.equal(report.result.outcome, OUTCOME);
+            if (process.env.EXPECTED_VERSION) assert.equal(report.result.variant.runtime, process.env.EXPECTED_VERSION);
             assert.deepEqual(report.result.errors, []);
             const [lint] = report.result.reports;
             assert.equal(lint.kind, 'lint');

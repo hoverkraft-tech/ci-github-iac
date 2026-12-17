@@ -2,6 +2,8 @@
 # Call this workflow with contents: read. It checks formatting and runs init with
 # backend access disabled, then validate for every tracked module. No credentials,
 # plans or applies are required. Runtime failures remain failed checks.
+# Omit terraform-version to use the root `.tool-versions` pin or the validation
+# action's default when the repository has no Terraform pin.
 # The validation action retains lint diagnostics. Group this workflow with
 # Common's linter, then call publish-ci-reports once after all checks.
 ---
@@ -14,9 +16,8 @@ on:
         type: string
         default: .
       terraform-version:
-        description: Terraform runtime version.
+        description: Override the Terraform CLI version from the root .tool-versions file.
         type: string
-        default: "1.17.2"
 permissions: {}
 jobs:
   validate:

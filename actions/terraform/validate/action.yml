@@ -1,6 +1,9 @@
 # Check formatting and validate every tracked Terraform module below the selected directory.
 # Initialization disables the backend and never plans or applies infrastructure.
 # Provider and module downloads use the consumer configuration and lockfiles.
+# Pin the CLI with a terraform entry in the repository root's `.tool-versions`.
+# An explicit terraform-version overrides the pin. Without either, the action
+# uses its default CLI version. Reports record the installed version.
 # Common retains formatting findings and validation diagnostics as a lint report,
 # including on failure. Only summaries, severity and source locations are shared.
 # Call publish-ci-reports once after all checks to publish annotations and a summary.
@@ -18,8 +21,7 @@ inputs:
     description: Checkout-relative root containing one or more Terraform modules.
     default: .
   terraform-version:
-    description: Terraform version used for formatting, initialization and validation.
-    default: "1.17.2"
+    description: Override the Terraform CLI version from the root .tool-versions file.
 outputs:
   report-artifact-id:
     description: Artifact ID for the Terraform lint report.
@@ -33,10 +35,15 @@ runs:
       with:
         working-directory: ${{ inputs.working-directory }}
 
+    - name: Read the repository's Terraform version
+      id: versions
+      if: ${{ inputs.terraform-version == '' && hashFiles('.tool-versions') != '' }}
+      uses: marocchino/tool-versions-action@4219f2e6bfdb4cce482b78f71ad9663e64f4d247 # v2.0.0
+
     - name: Set up Terraform
       uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
       with:
-        terraform_version: ${{ inputs.terraform-version }}
+        terraform_version: ${{ inputs.terraform-version || steps.versions.outputs.terraform || '1.17.2' }}
         terraform_wrapper: false
 
     - name: Validate tracked modules
@@ -52,6 +59,8 @@ runs:
           const fs = require('node:fs');
           const path = require('node:path');
           const { TerraformValidation } = require(path.join(process.env.ACTION_PATH, 'TerraformValidation.cjs'));
+          const { stdout } = await exec.getExecOutput('terraform', ['version', '-json'], { silent: true });
+          core.setOutput('version', JSON.parse(stdout).terraform_version);
           const validation = new TerraformValidation(core, exec);
           // Reuse providers across sequential module initializations until the runner cleans up the job.
           process.env.TF_PLUGIN_CACHE_DIR ||= fs.mkdtempSync(path.join(process.env.RUNNER_TEMP, 'terraform-providers-'));
@@ -74,7 +83,7 @@ runs:
           {
             "name": "Terraform validation",
             "project": ${{ toJSON(steps.directory.outputs.workspace-relative-path) }},
-            "variant": { "runtime": ${{ toJSON(inputs.terraform-version) }} },
+            "variant": { "runtime": ${{ toJSON(steps.validate.outputs.version) }} },
             "reports": [{ "kind": "lint" }]
           }
 
