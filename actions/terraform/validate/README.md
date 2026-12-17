@@ -33,7 +33,7 @@ formatting drift, initialization errors and an empty module selection fail the a
 ## Usage
 
 ```yaml
-- uses: hoverkraft-tech/ci-github-iac/actions/terraform/validate@f321a301bfc8103dcba41a624b796c02963ad91a # refactor/unified-ci-reporting
+- uses: hoverkraft-tech/ci-github-iac/actions/terraform/validate@a759767ced0673bf2fd3c7a26a2cb2981dd73a5a # refactor/unified-ci-reporting
   with:
     # Checkout-relative root containing one or more Terraform modules.
     # Default: `.`
