@@ -53,6 +53,8 @@ runs:
           const path = require('node:path');
           const { TerraformValidation } = require(path.join(process.env.ACTION_PATH, 'TerraformValidation.cjs'));
           const validation = new TerraformValidation(core, exec);
+          // Reuse providers across sequential module initializations until the runner cleans up the job.
+          process.env.TF_PLUGIN_CACHE_DIR ||= fs.mkdtempSync(path.join(process.env.RUNNER_TEMP, 'terraform-providers-'));
           const directory = fs.mkdtempSync(path.join(process.env.RUNNER_TEMP, 'terraform-lint-'));
           core.setOutput('directory', directory);
           try {
