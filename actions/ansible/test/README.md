@@ -16,13 +16,15 @@
 [![License](https://img.shields.io/github/license/hoverkraft-tech/ci-github-iac)](http://choosealicense.com/licenses/mit/)
 [![Stars](https://img.shields.io/github/stars/hoverkraft-tech/ci-github-iac?style=social)](https://img.shields.io/github/stars/hoverkraft-tech/ci-github-iac?style=social)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/hoverkraft-tech/ci-github-iac/blob/main/CONTRIBUTING.md)
+![GitHub Verified Creator](https://img.shields.io/badge/GitHub-Verified%20Creator-4493F8?logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiIgd2lkdGg9IjE2IiBoZWlnaHQ9IjE2IiBmaWxsPSJyZ2IoNjgsIDE0NywgMjQ4KSI+CiAgPHBhdGggZD0ibTkuNTg1LjUyLjkyOS42OGMuMTUzLjExMi4zMzEuMTg2LjUxOC4yMTVsMS4xMzguMTc1YTIuNjc4IDIuNjc4IDAgMCAxIDIuMjQgMi4yNGwuMTc0IDEuMTM5Yy4wMjkuMTg3LjEwMy4zNjUuMjE1LjUxOGwuNjguOTI4YTIuNjc3IDIuNjc3IDAgMCAxIDAgMy4xN2wtLjY4LjkyOGExLjE3NCAxLjE3NCAwIDAgMC0uMjE1LjUxOGwtLjE3NSAxLjEzOGEyLjY3OCAyLjY3OCAwIDAgMS0yLjI0MSAyLjI0MWwtMS4xMzguMTc1YTEuMTcgMS4xNyAwIDAgMC0uNTE4LjIxNWwtLjkyOC42OGEyLjY3NyAyLjY3NyAwIDAgMS0zLjE3IDBsLS45MjgtLjY4YTEuMTc0IDEuMTc0IDAgMCAwLS41MTgtLjIxNUwzLjgzIDE0LjQxYTIuNjc4IDIuNjc4IDAgMCAxLTIuMjQtMi4yNGwtLjE3NS0xLjEzOGExLjE3IDEuMTcgMCAwIDAtLjIxNS0uNTE4bC0uNjgtLjkyOGEyLjY3NyAyLjY3NyAwIDAgMSAwLTMuMTdsLjY4LS45MjhjLjExMi0uMTUzLjE4Ni0uMzMxLjIxNS0uNTE4bC4xNzUtMS4xNGEyLjY3OCAyLjY3OCAwIDAgMSAyLjI0LTIuMjRsMS4xMzktLjE3NWMuMTg3LS4wMjkuMzY1LS4xMDMuNTE4LS4yMTVsLjkyOC0uNjhhMi42NzcgMi42NzcgMCAwIDEgMy4xNyAwWk03LjMwMyAxLjcyOGwtLjkyNy42OGEyLjY3IDIuNjcgMCAwIDEtMS4xOC40ODlsLTEuMTM3LjE3NGExLjE3OSAxLjE3OSAwIDAgMC0uOTg3Ljk4N2wtLjE3NCAxLjEzNmEyLjY3NyAyLjY3NyAwIDAgMS0uNDg5IDEuMThsLS42OC45MjhhMS4xOCAxLjE4IDAgMCAwIDAgMS4zOTRsLjY4LjkyN2MuMjU2LjM0OC40MjQuNzUzLjQ4OSAxLjE4bC4xNzQgMS4xMzdjLjA3OC41MDkuNDc4LjkwOS45ODcuOTg3bDEuMTM2LjE3NGEyLjY3IDIuNjcgMCAwIDEgMS4xOC40ODlsLjkyOC42OGMuNDE0LjMwNS45NzkuMzA1IDEuMzk0IDBsLjkyNy0uNjhhMi42NyAyLjY3IDAgMCAxIDEuMTgtLjQ4OWwxLjEzNy0uMTc0YTEuMTggMS4xOCAwIDAgMCAuOTg3LS45ODdsLjE3NC0xLjEzNmEyLjY3IDIuNjcgMCAwIDEgLjQ4OS0xLjE4bC42OC0uOTI4YTEuMTc2IDEuMTc2IDAgMCAwIDAtMS4zOTRsLS42OC0uOTI3YTIuNjg2IDIuNjg2IDAgMCAxLS40ODktMS4xOGwtLjE3NC0xLjEzN2ExLjE3OSAxLjE3OSAwIDAgMC0uOTg3LS45ODdsLTEuMTM2LS4xNzRhMi42NzcgMi42NzcgMCAwIDEtMS4xOC0uNDg5bC0uOTI4LS42OGExLjE3NiAxLjE3NiAwIDAgMC0xLjM5NCAwWk0xMS4yOCA2Ljc4bC0zLjc1IDMuNzVhLjc1Ljc1IDAgMCAxLTEuMDYgMEw0LjcyIDguNzhhLjc1MS43NTEgMCAwIDEgLjAxOC0xLjA0Mi43NTEuNzUxIDAgMCAxIDEuMDQyLS4wMThMNyA4Ljk0bDMuMjItMy4yMmEuNzUxLjc1MSAwIDAgMSAxLjA0Mi4wMTguNzUxLjc1MSAwIDAgMSAuMDE4IDEuMDQyWiI+PC9wYXRoPgo8L3N2Zz4K)
+[![Continuous Integration](https://github.com/hoverkraft-tech/ci-github-iac/actions/workflows/__main-ci.yml/badge.svg)](https://github.com/hoverkraft-tech/ci-github-iac/actions/workflows/__main-ci.yml)
 
 <!-- badges:end -->
 <!-- overview:start -->
 
 ## Overview
 
-Run Ansible test playbooks and collection sanity with native reports, PR comments and artifacts.
+Run Ansible tests and retain validated native evidence for consolidated CI reporting.
 
 Run Ansible tests with maintained upstream actions and native JUnit reports.
 
@@ -69,46 +71,40 @@ collection job so native `tests/output/junit` contains only that run's reports.
 
 ### Publish results
 
-Hoverkraft's `parse-ci-reports` publishes native JUnit as summaries, annotations
-and a stable PR comment. Test output and task results appear in these reports;
-use synthetic data suitable for the repository's visibility. The collection
-action also publishes its own summary.
-
-Report collection runs after upstream failures, including when the upstream
-action does not export its report output. Reports are uploaded with a unique
-artifact name and seven-day retention, including after parsing or commenting
-errors. Missing reports fail the action. Failed tests remain failures. No custom
-test runner or Docker lifecycle is maintained here.
-
-Grant `pull-requests: write` for comments. Fork PR comments are skipped.
-Never run untrusted tests through `pull_request_target`. Use distinct report names
-for matrix entries.
-For consolidated comments, set `comment: false` and call the common `ci-reports`
-workflow after all test jobs. Native report artifacts use the `ci-reports-` prefix
-and the current run attempt, so earlier attempts cannot leak stale results.
+Native JUnit is validated and retained through common prepare-ci-reports.
+Use synthetic expectations: native reports may contain assertion details.
+Call publish-ci-reports once after every producer and add a separate CI complete gate.
+Producers need contents: read and actions: read, without comment permissions.
+Upstream collection sanity owns its diagnostic summary. It does not create
+the consolidated report or comment. Never use pull_request_target for tests.
 
 <!-- overview:end -->
 <!-- inputs:start -->
 
 ## Inputs
 
-| **Input**                   | **Description**                                                                                                                                                                                                                      | **Required** | **Default**            |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------ | ---------------------- |
-| **`ansible-requirements`**  | Checkout-relative requirements file containing exactly one stable ansible-core==X.Y.Z pin.                                                                                                                                           | **true**     | -                      |
-| **`test-playbook`**         | Checkout-relative playbook containing test assertions. This playbook is executed. Supply test-playbook or collection, exclusively.                                                                                                   | **false**    | -                      |
-| **`collection`**            | One checked-out collection directory containing galaxy.yml. Use a matrix for multiple collections.                                                                                                                                   | **false**    | -                      |
-| **`target-python-version`** | Optional Python major.minor for collection sanity checks. Empty tests all versions supported by Ansible Core.                                                                                                                        | **false**    | -                      |
-| **`sanity-image`**          | Optional pinned Docker image for collection sanity. Requires target-python-version; empty uses Ansible Core's default image and Python matrix.                                                                                       | **false**    | -                      |
-| **`python-version-file`**   | Optional checkout-relative controller Python version file. Otherwise setup-python reads the root .python-version or uses the runner Python. For playbook or Molecule execution only; choose a version supported by the pinned tools. | **false**    | -                      |
-| **`ansible-config`**        | Optional checkout-relative ansible.cfg file for test playbook execution.                                                                                                                                                             | **false**    | -                      |
-| **`galaxy-requirements`**   | Optional checkout-relative Galaxy requirements file for third-party role and collection dependencies.                                                                                                                                | **false**    | -                      |
-| **`report-name`**           | Stable summary and PR comment title, distinct for each test step or matrix entry.                                                                                                                                                    | **false**    | `Ansible test results` |
-| **`comment`**               | Publish an individual PR comment. Set false when using the shared ci-reports workflow; summaries, annotations and artifacts remain enabled.                                                                                          | **false**    | `true`                 |
+| **Input**                   | **Description**                                                                                                                                                                                                                      | **Required** | **Default** |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------ | ----------- |
+| **`ansible-requirements`**  | Checkout-relative requirements file containing exactly one stable ansible-core==X.Y.Z pin.                                                                                                                                           | **true**     | -           |
+| **`test-playbook`**         | Checkout-relative playbook containing test assertions. This playbook is executed. Supply test-playbook or collection, exclusively.                                                                                                   | **false**    | -           |
+| **`collection`**            | One checked-out collection directory containing galaxy.yml. Use a matrix for multiple collections.                                                                                                                                   | **false**    | -           |
+| **`target-python-version`** | Optional Python major.minor for collection sanity checks. Empty tests all versions supported by Ansible Core.                                                                                                                        | **false**    | -           |
+| **`sanity-image`**          | Optional pinned Docker image for collection sanity. Requires target-python-version; empty uses Ansible Core's default image and Python matrix.                                                                                       | **false**    | -           |
+| **`python-version-file`**   | Optional checkout-relative controller Python version file. Otherwise setup-python reads the root .python-version or uses the runner Python. For playbook or Molecule execution only; choose a version supported by the pinned tools. | **false**    | -           |
+| **`ansible-config`**        | Optional checkout-relative ansible.cfg file for test playbook execution.                                                                                                                                                             | **false**    | -           |
+| **`galaxy-requirements`**   | Optional checkout-relative Galaxy requirements file for third-party role and collection dependencies.                                                                                                                                | **false**    | -           |
 
 <!-- inputs:end -->
 <!-- secrets:start -->
 <!-- secrets:end -->
 <!-- outputs:start -->
+
+## Outputs
+
+| **Output**               | **Description**                           |
+| ------------------------ | ----------------------------------------- |
+| **`report-artifact-id`** | Artifact ID for the Ansible test results. |
+
 <!-- outputs:end -->
 <!-- examples:start -->
 <!-- examples:end -->
@@ -146,7 +142,7 @@ This documentation was automatically generated by [CI Dokumentor](https://github
 ## Usage
 
 ```yaml
-- uses: hoverkraft-tech/ci-github-iac/actions/ansible/test@c14449430959a7a0cb4846b9abd94b81ea228c5e # 1.3.3
+- uses: hoverkraft-tech/ci-github-iac/actions/ansible/test@c61c668ba9e198705ec687cce055824c84b0c1b0 # 1.3.4
   with:
     # Checkout-relative requirements file containing exactly one stable ansible-core==X.Y.Z pin.
     # This input is required.
@@ -172,14 +168,6 @@ This documentation was automatically generated by [CI Dokumentor](https://github
 
     # Optional checkout-relative Galaxy requirements file for third-party role and collection dependencies.
     galaxy-requirements: ""
-
-    # Stable summary and PR comment title, distinct for each test step or matrix entry.
-    # Default: `Ansible test results`
-    report-name: Ansible test results
-
-    # Publish an individual PR comment. Set false when using the shared ci-reports workflow; summaries, annotations and artifacts remain enabled.
-    # Default: `true`
-    comment: "true"
 ```
 
 <!-- usage:end -->

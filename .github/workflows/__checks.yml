@@ -1,0 +1,80 @@
+---
+name: Internal - CI checks
+
+on:
+  workflow_call:
+    outputs:
+      job-results:
+        description: Every check result, supplied automatically by GitHub.
+        value: ${{ toJSON(jobs) }}
+
+permissions: {}
+
+jobs:
+  lint:
+    name: linter
+    uses: hoverkraft-tech/ci-github-common/.github/workflows/linter.yml@8a59f38999bcf4993b2edcaa43522d5d3d39078f # 7.0.2
+    with:
+      codeql-languages: '["actions", "javascript-typescript"]'
+    permissions:
+      actions: read
+      contents: read
+      packages: read
+      security-events: write
+      statuses: write
+
+  dependency-review:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: hoverkraft-tech/ci-github-common/actions/checkout@8a59f38999bcf4993b2edcaa43522d5d3d39078f # 7.0.2
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+
+  test-action-vm-create:
+    permissions:
+      actions: read
+      contents: read
+    uses: $/.github/workflows/__test-action-vm-create.yml
+  test-action-vm-test:
+    permissions:
+      actions: read
+      contents: read
+    uses: $/.github/workflows/__test-action-vm-test.yml
+  test-action-vm-destroy:
+    permissions:
+      actions: read
+      contents: read
+    uses: $/.github/workflows/__test-action-vm-destroy.yml
+  test-action-ansible-test:
+    permissions:
+      actions: read
+      contents: read
+    uses: $/.github/workflows/__test-action-ansible-test.yml
+  test-action-ansible-test-molecule:
+    permissions:
+      actions: read
+      contents: read
+    uses: $/.github/workflows/__test-action-ansible-test-molecule.yml
+  test-action-opentofu-test:
+    permissions:
+      actions: read
+      contents: read
+    uses: $/.github/workflows/__test-action-opentofu-test.yml
+
+  test-action-retain-native-reports:
+    permissions:
+      actions: read
+      contents: read
+    uses: $/.github/workflows/__test-action-retain-native-reports.yml
+  test-action-terraform-validate:
+    permissions:
+      actions: read
+      contents: read
+    uses: $/.github/workflows/__test-action-terraform-validate.yml
+  test-action-terraform-generate-docs:
+    permissions:
+      contents: read
+    uses: $/.github/workflows/__test-action-terraform-generate-docs.yml
