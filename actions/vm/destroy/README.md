@@ -68,7 +68,7 @@ and cloud resource cleanup are outside scope.
 ## Usage
 
 ```yaml
-- uses: hoverkraft-tech/ci-github-iac/actions/vm/destroy@c61c668ba9e198705ec687cce055824c84b0c1b0 # 1.3.4
+- uses: hoverkraft-tech/ci-github-iac/actions/vm/destroy@1d2a3a8c1c413a8a8719c2ba3f136bd065c46e70 # 2.0.0
   with:
     # VM reference returned by vm/create in the same job; works with either creation backend. Repeated deletion is safe.
     # This input is required.
