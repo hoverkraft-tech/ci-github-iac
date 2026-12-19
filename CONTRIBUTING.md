@@ -23,7 +23,7 @@ cancel superseded runs for the same workflow and ref. Each public action has a
 dedicated test workflow, with backend and scenario variants inside it. Other actions
 provide fixture setup or cleanup; assertions verify the action named by the workflow.
 Consumers compose the same actions in their VM jobs.
-Use `test-action-` caller IDs in [the checks workflow](.github/workflows/__checks.yml).
+Use `test-action-` caller IDs in [the checks workflow](https://github.com/hoverkraft-tech/ci-github-iac/blob/main/.github/workflows/__checks.yml).
 Name test steps `Arrange - ...`,
 `Act - ...` and `Assert - ...`; place assertions next to the behavior they verify.
 Use explicit `Cleanup - ...` steps with `always()` for fixture teardown, even when
