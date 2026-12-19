@@ -2,10 +2,9 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { suite, test } from "node:test";
-import * as glob from "@actions/glob";
-import { AnsibleInputs } from "../inputs.cjs";
-import { AnsibleReports } from "../reports.cjs";
+import { describe, it } from "node:test";
+import { AnsibleInputs } from "../AnsibleInputs.cjs";
+import { AnsibleReports } from "../AnsibleReports.cjs";
 
 function fixture(t) {
 	const root = fs.mkdtempSync(
@@ -36,8 +35,8 @@ function fixture(t) {
 	return { root, workspace, temp, outputs, env, core };
 }
 
-suite("ansible/test", () => {
-	test("playbook tests keep the consumer's exact Ansible pin and explicit test target", async (t) => {
+describe("ansible/test", () => {
+	it("playbook tests keep the consumer's exact Ansible pin and explicit test target", async (t) => {
 		// Arrange
 		const f = fixture(t);
 
@@ -58,7 +57,7 @@ suite("ansible/test", () => {
 		assert.equal(path.dirname(f.outputs["report-directory"]), f.temp);
 	});
 
-	test("controller selection validates the consumer's Python version file", (t) => {
+	it("controller selection validates the consumer's Python version file", (t) => {
 		// Arrange
 		const f = fixture(t);
 		fs.writeFileSync(path.join(f.workspace, ".python-version"), "3.99.1\n");
@@ -76,7 +75,7 @@ suite("ansible/test", () => {
 		);
 	});
 
-	test("collection inputs select a single checked-out source with Galaxy metadata", async (t) => {
+	it("collection inputs select a single checked-out source with Galaxy metadata", async (t) => {
 		// Arrange
 		const f = fixture(t);
 		const collection = "ansible_collections/example/smoke";
@@ -102,7 +101,7 @@ suite("ansible/test", () => {
 		assert.equal(f.outputs["sanity-image"], "example.invalid/ansible-test:v99");
 	});
 
-	test("ambiguous selections, missing targets, non-pinned versions and escaping paths fail", async (t) => {
+	it("ambiguous selections, missing targets, non-pinned versions and escaping paths fail", async (t) => {
 		// Arrange
 		const f = fixture(t);
 		fs.writeFileSync(
@@ -150,7 +149,7 @@ suite("ansible/test", () => {
 		}
 	});
 
-	test("native reports are retained verbatim even when the upstream action has failed", async (t) => {
+	it("native reports are retained verbatim even when the upstream action has failed", async (t) => {
 		// Arrange
 		const f = fixture(t);
 		new AnsibleInputs(f.core, f.env).prepare();
@@ -159,23 +158,22 @@ suite("ansible/test", () => {
 		const junit =
 			'<testsuite tests="1" failures="1"><testcase name="sanity"><failure message="Synthetic invalid module"/></testcase></testsuite>';
 		fs.writeFileSync(path.join(source, "sanity.xml"), junit);
+		fs.mkdirSync(path.join(source, "nested.xml"));
+		fs.writeFileSync(path.join(source, "nested.xml", "ignored.xml"), junit);
+		fs.symlinkSync("sanity.xml", path.join(source, "redirect.xml"));
 
 		// Act
-		await new AnsibleReports(
-			f.core,
-			{
-				...f.env,
-				ANSIBLE_COLLECTION_ROOT: "collection",
-				ANSIBLE_REPORT_DIRECTORY: f.outputs["report-directory"],
-			},
-			glob,
-		).collect();
+		await new AnsibleReports(f.core, {
+			...f.env,
+			ANSIBLE_COLLECTION_ROOT: "collection",
+			ANSIBLE_REPORT_DIRECTORY: f.outputs["report-directory"],
+		}).collect();
 
 		// Assert
 		assert.equal(fs.readFileSync(f.outputs["report-files"], "utf8"), junit);
 	});
 
-	test("missing reports and redirected report directories cannot be reported as success", async (t) => {
+	it("missing reports and redirected report directories cannot be reported as success", async (t) => {
 		// Arrange
 		const f = fixture(t);
 		new AnsibleInputs(f.core, f.env).prepare();
@@ -185,8 +183,7 @@ suite("ansible/test", () => {
 		};
 
 		// Act
-		const collectMissing = () =>
-			new AnsibleReports(f.core, env, glob).collect();
+		const collectMissing = () => new AnsibleReports(f.core, env).collect();
 
 		// Assert
 		await assert.rejects(collectMissing, /no reports/);
@@ -202,11 +199,10 @@ suite("ansible/test", () => {
 
 		// Act
 		const collectRedirected = () =>
-			new AnsibleReports(
-				f.core,
-				{ ...env, ANSIBLE_COLLECTION_ROOT: "collection" },
-				glob,
-			).collect();
+			new AnsibleReports(f.core, {
+				...env,
+				ANSIBLE_COLLECTION_ROOT: "collection",
+			}).collect();
 
 		// Assert
 		await assert.rejects(collectRedirected, /symbolic links/);

@@ -16,13 +16,15 @@
 [![License](https://img.shields.io/github/license/hoverkraft-tech/ci-github-iac)](http://choosealicense.com/licenses/mit/)
 [![Stars](https://img.shields.io/github/stars/hoverkraft-tech/ci-github-iac?style=social)](https://img.shields.io/github/stars/hoverkraft-tech/ci-github-iac?style=social)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/hoverkraft-tech/ci-github-iac/blob/main/CONTRIBUTING.md)
+![GitHub Verified Creator](https://img.shields.io/badge/GitHub-Verified%20Creator-4493F8?logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiIgd2lkdGg9IjE2IiBoZWlnaHQ9IjE2IiBmaWxsPSJyZ2IoNjgsIDE0NywgMjQ4KSI+CiAgPHBhdGggZD0ibTkuNTg1LjUyLjkyOS42OGMuMTUzLjExMi4zMzEuMTg2LjUxOC4yMTVsMS4xMzguMTc1YTIuNjc4IDIuNjc4IDAgMCAxIDIuMjQgMi4yNGwuMTc0IDEuMTM5Yy4wMjkuMTg3LjEwMy4zNjUuMjE1LjUxOGwuNjguOTI4YTIuNjc3IDIuNjc3IDAgMCAxIDAgMy4xN2wtLjY4LjkyOGExLjE3NCAxLjE3NCAwIDAgMC0uMjE1LjUxOGwtLjE3NSAxLjEzOGEyLjY3OCAyLjY3OCAwIDAgMS0yLjI0MSAyLjI0MWwtMS4xMzguMTc1YTEuMTcgMS4xNyAwIDAgMC0uNTE4LjIxNWwtLjkyOC42OGEyLjY3NyAyLjY3NyAwIDAgMS0zLjE3IDBsLS45MjgtLjY4YTEuMTc0IDEuMTc0IDAgMCAwLS41MTgtLjIxNUwzLjgzIDE0LjQxYTIuNjc4IDIuNjc4IDAgMCAxLTIuMjQtMi4yNGwtLjE3NS0xLjEzOGExLjE3IDEuMTcgMCAwIDAtLjIxNS0uNTE4bC0uNjgtLjkyOGEyLjY3NyAyLjY3NyAwIDAgMSAwLTMuMTdsLjY4LS45MjhjLjExMi0uMTUzLjE4Ni0uMzMxLjIxNS0uNTE4bC4xNzUtMS4xNGEyLjY3OCAyLjY3OCAwIDAgMSAyLjI0LTIuMjRsMS4xMzktLjE3NWMuMTg3LS4wMjkuMzY1LS4xMDMuNTE4LS4yMTVsLjkyOC0uNjhhMi42NzcgMi42NzcgMCAwIDEgMy4xNyAwWk03LjMwMyAxLjcyOGwtLjkyNy42OGEyLjY3IDIuNjcgMCAwIDEtMS4xOC40ODlsLTEuMTM3LjE3NGExLjE3OSAxLjE3OSAwIDAgMC0uOTg3Ljk4N2wtLjE3NCAxLjEzNmEyLjY3NyAyLjY3NyAwIDAgMS0uNDg5IDEuMThsLS42OC45MjhhMS4xOCAxLjE4IDAgMCAwIDAgMS4zOTRsLjY4LjkyN2MuMjU2LjM0OC40MjQuNzUzLjQ4OSAxLjE4bC4xNzQgMS4xMzdjLjA3OC41MDkuNDc4LjkwOS45ODcuOTg3bDEuMTM2LjE3NGEyLjY3IDIuNjcgMCAwIDEgMS4xOC40ODlsLjkyOC42OGMuNDE0LjMwNS45NzkuMzA1IDEuMzk0IDBsLjkyNy0uNjhhMi42NyAyLjY3IDAgMCAxIDEuMTgtLjQ4OWwxLjEzNy0uMTc0YTEuMTggMS4xOCAwIDAgMCAuOTg3LS45ODdsLjE3NC0xLjEzNmEyLjY3IDIuNjcgMCAwIDEgLjQ4OS0xLjE4bC42OC0uOTI4YTEuMTc2IDEuMTc2IDAgMCAwIDAtMS4zOTRsLS42OC0uOTI3YTIuNjg2IDIuNjg2IDAgMCAxLS40ODktMS4xOGwtLjE3NC0xLjEzN2ExLjE3OSAxLjE3OSAwIDAgMC0uOTg3LS45ODdsLTEuMTM2LS4xNzRhMi42NzcgMi42NzcgMCAwIDEtMS4xOC0uNDg5bC0uOTI4LS42OGExLjE3NiAxLjE3NiAwIDAgMC0xLjM5NCAwWk0xMS4yOCA2Ljc4bC0zLjc1IDMuNzVhLjc1Ljc1IDAgMCAxLTEuMDYgMEw0LjcyIDguNzhhLjc1MS43NTEgMCAwIDEgLjAxOC0xLjA0Mi43NTEuNzUxIDAgMCAxIDEuMDQyLS4wMThMNyA4Ljk0bDMuMjItMy4yMmEuNzUxLjc1MSAwIDAgMSAxLjA0Mi4wMTguNzUxLjc1MSAwIDAgMSAuMDE4IDEuMDQyWiI+PC9wYXRoPgo8L3N2Zz4K)
+[![Continuous Integration](https://github.com/hoverkraft-tech/ci-github-iac/actions/workflows/__main-ci.yml/badge.svg)](https://github.com/hoverkraft-tech/ci-github-iac/actions/workflows/__main-ci.yml)
 
 <!-- badges:end -->
 <!-- overview:start -->
 
 ## Overview
 
-Run native OpenTofu tests with the official runtime, summaries, JUnit artifacts and optional PR comments.
+Run opentofu tests and retain validated native evidence for consolidated CI reporting.
 
 Run native OpenTofu tests and publish their results through Hoverkraft reporting.
 
@@ -45,10 +47,12 @@ variable values and raw event streams are never uploaded. Failures, empty suites
 incomplete reports and cleanup errors remain failures. Use synthetic fixtures;
 test names and filenames are public report metadata.
 
-Reports are parsed as summaries and annotations and retained for seven days,
-including after test failures. Set `comment: false` with the common `ci-reports`
-workflow to consolidate results. Individual comments require `pull-requests: write`
-and are skipped for fork PRs. Never execute untrusted tests via pull_request_target.
+Only native test outcomes are retained; no execution-status test is invented.
+Runtime state, inventory, installed tools and raw logs stay private. Native
+assertion details are public: use synthetic data and no_log for private values.
+Call common publish-ci-reports once after all producers, then a separate CI complete
+gate. Producers need contents: read and actions: read, without comment permissions.
+Never execute untrusted tests via pull_request_target.
 
 <!-- overview:end -->
 <!-- usage:start -->
@@ -56,7 +60,7 @@ and are skipped for fork PRs. Never execute untrusted tests via pull_request_tar
 ## Usage
 
 ```yaml
-- uses: hoverkraft-tech/ci-github-iac/actions/opentofu/test@c14449430959a7a0cb4846b9abd94b81ea228c5e # 1.3.3
+- uses: hoverkraft-tech/ci-github-iac/actions/opentofu/test@c61c668ba9e198705ec687cce055824c84b0c1b0 # 1.3.4
   with:
     # Checkout-relative module directory containing native OpenTofu tests.
     # This input is required.
@@ -65,14 +69,6 @@ and are skipped for fork PRs. Never execute untrusted tests via pull_request_tar
     # Checkout-relative file containing an exact stable OpenTofu version maintained by the consumer.
     # This input is required.
     tofu-version-file: ""
-
-    # Stable report title, distinct for each test step or matrix entry.
-    # Default: `OpenTofu test results`
-    report-name: OpenTofu test results
-
-    # Publish an individual PR comment. Set false when using the shared ci-reports workflow.
-    # Default: `true`
-    comment: "true"
 ```
 
 <!-- usage:end -->
@@ -80,17 +76,22 @@ and are skipped for fork PRs. Never execute untrusted tests via pull_request_tar
 
 ## Inputs
 
-| **Input**               | **Description**                                                                                | **Required** | **Default**             |
-| ----------------------- | ---------------------------------------------------------------------------------------------- | ------------ | ----------------------- |
-| **`working-directory`** | Checkout-relative module directory containing native OpenTofu tests.                           | **true**     | -                       |
-| **`tofu-version-file`** | Checkout-relative file containing an exact stable OpenTofu version maintained by the consumer. | **true**     | -                       |
-| **`report-name`**       | Stable report title, distinct for each test step or matrix entry.                              | **false**    | `OpenTofu test results` |
-| **`comment`**           | Publish an individual PR comment. Set false when using the shared ci-reports workflow.         | **false**    | `true`                  |
+| **Input**               | **Description**                                                                                | **Required** | **Default** |
+| ----------------------- | ---------------------------------------------------------------------------------------------- | ------------ | ----------- |
+| **`working-directory`** | Checkout-relative module directory containing native OpenTofu tests.                           | **true**     | -           |
+| **`tofu-version-file`** | Checkout-relative file containing an exact stable OpenTofu version maintained by the consumer. | **true**     | -           |
 
 <!-- inputs:end -->
 <!-- secrets:start -->
 <!-- secrets:end -->
 <!-- outputs:start -->
+
+## Outputs
+
+| **Output**               | **Description**                            |
+| ------------------------ | ------------------------------------------ |
+| **`report-artifact-id`** | Artifact ID for the OpenTofu test results. |
+
 <!-- outputs:end -->
 <!-- examples:start -->
 <!-- examples:end -->

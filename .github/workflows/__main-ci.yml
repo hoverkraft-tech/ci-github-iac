@@ -7,36 +7,33 @@ on:
     tags: ["*"]
   workflow_dispatch:
 
-  schedule:
-    - cron: "25 8 * * 1"
+permissions: {}
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-permissions: {}
-
-# Entry points repeat caller permissions; implementation stays in __shared-ci.yml.
-# jscpd:ignore-start
 jobs:
+  # The entry points share this call and its required permissions.
+  # jscpd:ignore-start
   ci:
-    name: Continuous Integration
     uses: $/.github/workflows/__shared-ci.yml
     permissions:
-      actions: read
       contents: read
-      issues: write
+      statuses: write
       packages: read
       pull-requests: write
+      actions: read
       security-events: write
-      statuses: write
+      id-token: write
+      code-quality: write
   # jscpd:ignore-end
 
   release:
     name: Update action documentation
     needs: ci
-    if: github.event_name != 'schedule' && (github.ref_type == 'tag' || github.ref_name == github.event.repository.default_branch)
-    uses: hoverkraft-tech/ci-github-publish/.github/workflows/release-actions.yml@79515002f850e714d4c76f07983e6eb1ba97bea5 # 3.1.1
+    if: (github.ref_type == 'tag' || github.ref_name == github.event.repository.default_branch)
+    uses: hoverkraft-tech/ci-github-publish/.github/workflows/release-actions.yml@9bdc7cb1abaa42bed6ecd66f48a742a22169a06a # 3.1.6
     permissions:
       contents: read
     with:
@@ -48,8 +45,8 @@ jobs:
 
   sync-docs:
     needs: release
-    if: github.event_name != 'schedule' && github.ref_name == github.event.repository.default_branch && needs.release.outputs.artifact-id
-    uses: hoverkraft-tech/public-docs/.github/workflows/sync-docs-dispatcher.yml@f3c9291760d927e6214e8d5f0a376af2d537c369 # 0.4.0
+    if: (github.ref_type == 'tag' || github.ref_name == github.event.repository.default_branch) && needs.release.outputs.artifact-id
+    uses: hoverkraft-tech/public-docs/.github/workflows/sync-docs-dispatcher.yml@d626fd35d8ee0b8edc15def6ece6aa010993d722 # 0.5.1
     permissions:
       contents: read
     with:

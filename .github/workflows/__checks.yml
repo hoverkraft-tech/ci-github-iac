@@ -1,0 +1,94 @@
+---
+name: Internal - CI checks
+
+on:
+  workflow_call:
+    outputs:
+      job-results:
+        description: Every check result, supplied automatically by GitHub.
+        value: ${{ toJSON(jobs) }}
+
+permissions: {}
+
+jobs:
+  lint:
+    name: linter
+    uses: hoverkraft-tech/ci-github-common/.github/workflows/linter.yml@8a59f38999bcf4993b2edcaa43522d5d3d39078f # 7.0.2
+    permissions:
+      actions: read
+      contents: read
+      packages: read
+      security-events: write
+      statuses: write
+
+  continuous-integration:
+    name: CI (${{ matrix.directory }})
+    strategy:
+      fail-fast: false
+      matrix:
+        directory:
+          - actions/ansible/test
+          - actions/ansible/test-molecule
+          - actions/opentofu/test
+          - actions/retain-native-reports
+          - actions/vm/create
+          - actions/vm/destroy
+          - actions/vm/test
+    uses: hoverkraft-tech/ci-github-nodejs/.github/workflows/continuous-integration.yml@8f4aec59f27feb40a346096045a35165589ac67f # 5.0.1
+    permissions:
+      actions: read
+      contents: read
+      packages: read
+      security-events: write
+    with:
+      working-directory: ${{ matrix.directory }}
+      code-ql: ${{ strategy.job-index == 0 && 'javascript-typescript' || '' }}
+      dependency-review: ${{ strategy.job-index == 0 }}
+
+  test-action-ansible-test:
+    name: Test action "ansible/test"
+    uses: $/.github/workflows/__test-action-ansible-test.yml
+    permissions: &report-permissions
+      actions: read
+      contents: read
+
+  test-action-ansible-test-molecule:
+    name: Test action "ansible/test-molecule"
+    uses: $/.github/workflows/__test-action-ansible-test-molecule.yml
+    permissions: *report-permissions
+
+  test-action-opentofu-test:
+    name: Test action "opentofu/test"
+    uses: $/.github/workflows/__test-action-opentofu-test.yml
+    permissions: *report-permissions
+
+  test-action-retain-native-reports:
+    name: Test action "retain-native-reports"
+    uses: $/.github/workflows/__test-action-retain-native-reports.yml
+    permissions: *report-permissions
+
+  test-action-terraform-generate-docs:
+    name: Test action "terraform/generate-docs"
+    uses: $/.github/workflows/__test-action-terraform-generate-docs.yml
+    permissions: &action-permissions
+      contents: read
+
+  test-action-terraform-validate:
+    name: Test action "terraform/validate"
+    uses: $/.github/workflows/__test-action-terraform-validate.yml
+    permissions: *report-permissions
+
+  test-action-vm-create:
+    name: Test action "vm/create"
+    uses: $/.github/workflows/__test-action-vm-create.yml
+    permissions: *action-permissions
+
+  test-action-vm-destroy:
+    name: Test action "vm/destroy"
+    uses: $/.github/workflows/__test-action-vm-destroy.yml
+    permissions: *action-permissions
+
+  test-action-vm-test:
+    name: Test action "vm/test"
+    uses: $/.github/workflows/__test-action-vm-test.yml
+    permissions: *report-permissions

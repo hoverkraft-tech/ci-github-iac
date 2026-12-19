@@ -30,14 +30,15 @@ Follow the [Hoverkraft engineering guidance](https://github.com/hoverkraft-tech/
   within that workflow; use other actions only for fixture setup or cleanup.
   Prefix shared-CI test jobs with `test-`. Follow Arrange, Act, Assert with explicit
   step names, and keep unconditional fixture cleanup separate.
-  Where an action needs unit checks, run them through `ci-github-nodejs/actions/test`
-  inside its workflow, using that action's working directory. Keep its unit
-  tests, package manifest, lockfile and Node version file beside the action.
-  Organize JavaScript tests with native `suite()` and `test()` blocks. Label each
+  Add each JavaScript package directory to the `continuous-integration` matrix
+  in `__checks.yml`. Run the shared Node.js workflow once per package. Enable
+  JavaScript CodeQL and dependency review only on the first matrix entry.
+  Keep unit tests, the package manifest and lockfile beside the action.
+  Link its `.node-version` to the repository's version file.
+  Organize JavaScript tests with native `describe()` and `it()` blocks. Label each
   test's phases with `// Arrange`, `// Act` and `// Assert`; keep fixture setup,
   execution and outcome checks in their respective sections.
-  Keep shared CI limited to composing those workflows;
-  keep `make test` as a local convenience.
+  Keep report publication and the completion gate in `__shared-ci.yml`.
 - Preserve cleanup after startup, assertion and report-generation failures. Never turn a
   failed or missing assertion into a successful run.
 - Run `make test` and `make lint` for changes. Validate VM behavior through the
