@@ -40,7 +40,7 @@ on:
 permissions: {}
 jobs:
   terraform-ci:
-    uses: hoverkraft-tech/ci-github-iac/.github/workflows/terraform-ci.yml@a759767ced0673bf2fd3c7a26a2cb2981dd73a5a # refactor/unified-ci-reporting
+    uses: hoverkraft-tech/ci-github-iac/.github/workflows/terraform-ci.yml@c61c668ba9e198705ec687cce055824c84b0c1b0 # 1.3.4
     permissions:
       contents: read
     with:
