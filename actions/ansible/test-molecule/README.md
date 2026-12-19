@@ -16,13 +16,15 @@
 [![License](https://img.shields.io/github/license/hoverkraft-tech/ci-github-iac)](http://choosealicense.com/licenses/mit/)
 [![Stars](https://img.shields.io/github/stars/hoverkraft-tech/ci-github-iac?style=social)](https://img.shields.io/github/stars/hoverkraft-tech/ci-github-iac?style=social)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/hoverkraft-tech/ci-github-iac/blob/main/CONTRIBUTING.md)
+![GitHub Verified Creator](https://img.shields.io/badge/GitHub-Verified%20Creator-4493F8?logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiIgd2lkdGg9IjE2IiBoZWlnaHQ9IjE2IiBmaWxsPSJyZ2IoNjgsIDE0NywgMjQ4KSI+CiAgPHBhdGggZD0ibTkuNTg1LjUyLjkyOS42OGMuMTUzLjExMi4zMzEuMTg2LjUxOC4yMTVsMS4xMzguMTc1YTIuNjc4IDIuNjc4IDAgMCAxIDIuMjQgMi4yNGwuMTc0IDEuMTM5Yy4wMjkuMTg3LjEwMy4zNjUuMjE1LjUxOGwuNjguOTI4YTIuNjc3IDIuNjc3IDAgMCAxIDAgMy4xN2wtLjY4LjkyOGExLjE3NCAxLjE3NCAwIDAgMC0uMjE1LjUxOGwtLjE3NSAxLjEzOGEyLjY3OCAyLjY3OCAwIDAgMS0yLjI0MSAyLjI0MWwtMS4xMzguMTc1YTEuMTcgMS4xNyAwIDAgMC0uNTE4LjIxNWwtLjkyOC42OGEyLjY3NyAyLjY3NyAwIDAgMS0zLjE3IDBsLS45MjgtLjY4YTEuMTc0IDEuMTc0IDAgMCAwLS41MTgtLjIxNUwzLjgzIDE0LjQxYTIuNjc4IDIuNjc4IDAgMCAxLTIuMjQtMi4yNGwtLjE3NS0xLjEzOGExLjE3IDEuMTcgMCAwIDAtLjIxNS0uNTE4bC0uNjgtLjkyOGEyLjY3NyAyLjY3NyAwIDAgMSAwLTMuMTdsLjY4LS45MjhjLjExMi0uMTUzLjE4Ni0uMzMxLjIxNS0uNTE4bC4xNzUtMS4xNGEyLjY3OCAyLjY3OCAwIDAgMSAyLjI0LTIuMjRsMS4xMzktLjE3NWMuMTg3LS4wMjkuMzY1LS4xMDMuNTE4LS4yMTVsLjkyOC0uNjhhMi42NzcgMi42NzcgMCAwIDEgMy4xNyAwWk03LjMwMyAxLjcyOGwtLjkyNy42OGEyLjY3IDIuNjcgMCAwIDEtMS4xOC40ODlsLTEuMTM3LjE3NGExLjE3OSAxLjE3OSAwIDAgMC0uOTg3Ljk4N2wtLjE3NCAxLjEzNmEyLjY3NyAyLjY3NyAwIDAgMS0uNDg5IDEuMThsLS42OC45MjhhMS4xOCAxLjE4IDAgMCAwIDAgMS4zOTRsLjY4LjkyN2MuMjU2LjM0OC40MjQuNzUzLjQ4OSAxLjE4bC4xNzQgMS4xMzdjLjA3OC41MDkuNDc4LjkwOS45ODcuOTg3bDEuMTM2LjE3NGEyLjY3IDIuNjcgMCAwIDEgMS4xOC40ODlsLjkyOC42OGMuNDE0LjMwNS45NzkuMzA1IDEuMzk0IDBsLjkyNy0uNjhhMi42NyAyLjY3IDAgMCAxIDEuMTgtLjQ4OWwxLjEzNy0uMTc0YTEuMTggMS4xOCAwIDAgMCAuOTg3LS45ODdsLjE3NC0xLjEzNmEyLjY3IDIuNjcgMCAwIDEgLjQ4OS0xLjE4bC42OC0uOTI4YTEuMTc2IDEuMTc2IDAgMCAwIDAtMS4zOTRsLS42OC0uOTI3YTIuNjg2IDIuNjg2IDAgMCAxLS40ODktMS4xOGwtLjE3NC0xLjEzN2ExLjE3OSAxLjE3OSAwIDAgMC0uOTg3LS45ODdsLTEuMTM2LS4xNzRhMi42NzcgMi42NzcgMCAwIDEtMS4xOC0uNDg5bC0uOTI4LS42OGExLjE3NiAxLjE3NiAwIDAgMC0xLjM5NCAwWk0xMS4yOCA2Ljc4bC0zLjc1IDMuNzVhLjc1Ljc1IDAgMCAxLTEuMDYgMEw0LjcyIDguNzhhLjc1MS43NTEgMCAwIDEgLjAxOC0xLjA0Mi43NTEuNzUxIDAgMCAxIDEuMDQyLS4wMThMNyA4Ljk0bDMuMjItMy4yMmEuNzUxLjc1MSAwIDAgMSAxLjA0Mi4wMTguNzUxLjc1MSAwIDAgMSAuMDE4IDEuMDQyWiI+PC9wYXRoPgo8L3N2Zz4K)
+[![Continuous Integration](https://github.com/hoverkraft-tech/ci-github-iac/actions/workflows/__main-ci.yml/badge.svg)](https://github.com/hoverkraft-tech/ci-github-iac/actions/workflows/__main-ci.yml)
 
 <!-- badges:end -->
 <!-- overview:start -->
 
 ## Overview
 
-Run native Molecule scenarios with native reports, PR comments and artifacts.
+Run molecule tests and retain validated native evidence for consolidated CI reporting.
 
 Run a native Molecule scenario and publish its Ansible task reports.
 
@@ -40,7 +42,6 @@ Use [ansible/test](../test/README.md) for test playbooks and collection sanity.
     molecule-scenario: tests/molecule/default
     ansible-requirements: requirements.txt
     python-version-file: .python-version
-    report-name: Ansible integration tests
 ```
 
 Supply a directory containing `molecule.yml` with
@@ -49,7 +50,7 @@ Configure inventories, playbook locations, Galaxy dependencies and the sequence
 in that file. The action supplies no base configuration, inventory or reboot step.
 Use a workflow matrix to test multiple scenarios. The selected scenario must
 produce native Ansible JUnit task reports; empty report sets fail.
-The [local fixture](../../../tests/fixture/molecule/local/molecule.yml) runs
+The [local fixture](https://github.com/hoverkraft-tech/ci-github-iac/blob/main/tests/fixture/molecule/local/molecule.yml) runs
 without a VM. Molecule's [container examples](https://docs.ansible.com/projects/molecule/examples/)
 show how scenarios can manage container targets.
 
@@ -78,7 +79,7 @@ externally hosted resources need their own recovery policy.
 When a scenario needs a full OS, [vm/create](../../vm/create/README.md) can create
 it in the same job. Pass its `ssh-config` and `name` outputs through step environment
 variables referenced by your scenario's inventory. The
-[QEMU fixture](../../../tests/fixture/molecule/smoke/molecule.yml) demonstrates
+[QEMU fixture](https://github.com/hoverkraft-tech/ci-github-iac/blob/main/tests/fixture/molecule/smoke/molecule.yml) demonstrates
 this connection and chooses to test reboot persistence. No VM input is required.
 Keep [vm/destroy](../../vm/destroy/README.md) in an `always()` workflow step;
 a scenario targeting an externally created VM must not destroy it itself.
@@ -86,18 +87,12 @@ a scenario targeting an externally created VM must not destroy it itself.
 
 ### Publish results
 
-Native task reports and a scenario status report are collected after failures.
-Only JUnit files are published; inventory, runtime state and installed tools remain
-private. Reports contain task results: use synthetic data and `no_log` for private values.
-
-Hoverkraft's report actions publish summaries, annotations and stable PR comments.
-Grant `pull-requests: write` for comments; fork PR comments are skipped.
-Never run untrusted tests through `pull_request_target`. Choose distinct report
-names for separate scenarios. Reports are uploaded with a unique artifact name
-and seven-day retention, including after parsing or commenting failures.
-For consolidated comments, set `comment: false` and call the common `ci-reports`
-workflow after all test jobs. Native report artifacts use the `ci-reports-` prefix
-and the current run attempt, so earlier attempts cannot leak stale results.
+Only native test outcomes are retained; no execution-status test is invented.
+Runtime state, inventory, installed tools and raw logs stay private. Native
+assertion details are public: use synthetic data and no_log for private values.
+Call common publish-ci-reports once after all producers, then a separate CI complete
+gate. Producers need contents: read and actions: read, without comment permissions.
+Never execute untrusted tests via pull_request_target.
 
 <!-- overview:end -->
 <!-- usage:start -->
@@ -105,7 +100,7 @@ and the current run attempt, so earlier attempts cannot leak stale results.
 ## Usage
 
 ```yaml
-- uses: hoverkraft-tech/ci-github-iac/actions/ansible/test-molecule@c14449430959a7a0cb4846b9abd94b81ea228c5e # 1.3.3
+- uses: hoverkraft-tech/ci-github-iac/actions/ansible/test-molecule@c61c668ba9e198705ec687cce055824c84b0c1b0 # 1.3.4
   with:
     # Checkout-relative directory containing molecule.yml. The scenario defines its inventory, playbooks and test sequence.
     # This input is required.
@@ -115,7 +110,7 @@ and the current run attempt, so earlier attempts cannot leak stale results.
     # This input is required.
     ansible-requirements: ""
 
-    # Optional checkout-relative controller Python version file. Otherwise setup-python reads the root .python-version or uses the runner Python. For playbook or Molecule execution only; choose a version supported by the pinned tools.
+    # Controller Python version file for the pinned Molecule runtime. Empty uses the root .python-version, then the runner Python.
     python-version-file: ""
 
     # Optional checkout-relative ansible.cfg for scenario execution and collection search paths.
@@ -124,14 +119,6 @@ and the current run attempt, so earlier attempts cannot leak stale results.
     # Native test sequence deadline, from 1 to 40 minutes. Interrupted runs allow two additional minutes for scenario cleanup.
     # Default: `20`
     test-timeout-minutes: "20"
-
-    # Stable summary and PR comment title, distinct for each test step or matrix entry.
-    # Default: `Molecule test results`
-    report-name: Molecule test results
-
-    # Publish an individual PR comment. Set false when using the shared ci-reports workflow; summaries, annotations and artifacts remain enabled.
-    # Default: `true`
-    comment: "true"
 ```
 
 <!-- usage:end -->
@@ -139,20 +126,25 @@ and the current run attempt, so earlier attempts cannot leak stale results.
 
 ## Inputs
 
-| **Input**                  | **Description**                                                                                                                                                                                                                      | **Required** | **Default**             |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------ | ----------------------- |
-| **`molecule-scenario`**    | Checkout-relative directory containing molecule.yml. The scenario defines its inventory, playbooks and test sequence.                                                                                                                | **true**     | -                       |
-| **`ansible-requirements`** | Checkout-relative requirements file containing exactly one stable ansible-core==X.Y.Z pin.                                                                                                                                           | **true**     | -                       |
-| **`python-version-file`**  | Optional checkout-relative controller Python version file. Otherwise setup-python reads the root .python-version or uses the runner Python. For playbook or Molecule execution only; choose a version supported by the pinned tools. | **false**    | -                       |
-| **`ansible-config`**       | Optional checkout-relative ansible.cfg for scenario execution and collection search paths.                                                                                                                                           | **false**    | -                       |
-| **`test-timeout-minutes`** | Native test sequence deadline, from 1 to 40 minutes. Interrupted runs allow two additional minutes for scenario cleanup.                                                                                                             | **false**    | `20`                    |
-| **`report-name`**          | Stable summary and PR comment title, distinct for each test step or matrix entry.                                                                                                                                                    | **false**    | `Molecule test results` |
-| **`comment`**              | Publish an individual PR comment. Set false when using the shared ci-reports workflow; summaries, annotations and artifacts remain enabled.                                                                                          | **false**    | `true`                  |
+| **Input**                  | **Description**                                                                                                              | **Required** | **Default** |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------ | ----------- |
+| **`molecule-scenario`**    | Checkout-relative directory containing molecule.yml. The scenario defines its inventory, playbooks and test sequence.        | **true**     | -           |
+| **`ansible-requirements`** | Checkout-relative requirements file containing exactly one stable ansible-core==X.Y.Z pin.                                   | **true**     | -           |
+| **`python-version-file`**  | Controller Python version file for the pinned Molecule runtime. Empty uses the root .python-version, then the runner Python. | **false**    | -           |
+| **`ansible-config`**       | Optional checkout-relative ansible.cfg for scenario execution and collection search paths.                                   | **false**    | -           |
+| **`test-timeout-minutes`** | Native test sequence deadline, from 1 to 40 minutes. Interrupted runs allow two additional minutes for scenario cleanup.     | **false**    | `20`        |
 
 <!-- inputs:end -->
 <!-- secrets:start -->
 <!-- secrets:end -->
 <!-- outputs:start -->
+
+## Outputs
+
+| **Output**               | **Description**                                |
+| ------------------------ | ---------------------------------------------- |
+| **`report-artifact-id`** | Artifact ID for the Molecule scenario results. |
+
 <!-- outputs:end -->
 <!-- examples:start -->
 <!-- examples:end -->

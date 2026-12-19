@@ -1,8 +1,10 @@
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
-const { VirtualMachine } = require("../../actions/vm/_internal/runtime.cjs");
-const { QemuCreation } = require("../../actions/vm/create/qemu.cjs");
+const {
+	VirtualMachine,
+} = require("../../actions/vm/_internal/VirtualMachine.cjs");
+const { QemuCreation } = require("../../actions/vm/create/QemuCreation.cjs");
 
 function limaFixture(t, helpers, Machine = VirtualMachine) {
 	const root = fs.mkdtempSync(path.join(os.tmpdir(), "vm-test-"));

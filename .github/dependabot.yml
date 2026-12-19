@@ -26,6 +26,7 @@ updates:
       prefix: build
       include: scope
     directories:
+      - "/actions/*"
       - "/actions/*/*"
     cooldown:
       default-days: 7

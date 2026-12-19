@@ -1,0 +1,98 @@
+---
+name: Internal - Test terraform/validate
+
+on:
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  scenarios:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        result: [success, formatting-failure, validation-failure, empty]
+        include:
+          - result: success
+            pin: "1.3.1"
+          - result: validation-failure
+            pin: "1.17.2"
+            override: "1.3.1"
+    steps:
+      - name: Arrange - Checkout synthetic module
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Arrange - Select module scenario
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          SCENARIO: ${{ matrix.result }}
+          PIN: ${{ matrix.pin }}
+        with:
+          script: |
+            const fs = require('node:fs');
+            if (process.env.PIN) fs.writeFileSync('.tool-versions', `terraform-docs 0.25.1\nterraform   ${process.env.PIN}\n`);
+            const file = 'tests/fixture/terraform/main.tf';
+            const source = fs.readFileSync(file, 'utf8');
+            if (process.env.SCENARIO === 'formatting-failure') fs.writeFileSync(file, source.replace('value       =', 'value='));
+            if (process.env.SCENARIO === 'validation-failure') {
+              const nested = 'tests/fixture/terraform/nested/main.tf';
+              fs.writeFileSync(nested, fs.readFileSync(nested, 'utf8').replace('"synthetic"', 'var.undeclared'));
+            }
+            if (process.env.SCENARIO === 'empty') await exec.exec('git', ['rm', file, 'tests/fixture/terraform/nested/main.tf']);
+      - name: Act - Validate modules
+        id: validate
+        continue-on-error: true
+        uses: $/actions/terraform/validate
+        with:
+          working-directory: tests/fixture/terraform
+          terraform-version: ${{ matrix.override }}
+      - name: Assert - Download Terraform report
+        if: ${{ !cancelled() && steps.validate.outputs.report-artifact-id != '' }}
+        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@8a59f38999bcf4993b2edcaa43522d5d3d39078f # 7.0.2
+        with:
+          artifact-ids: ${{ steps.validate.outputs.report-artifact-id }}
+          path: ${{ runner.temp }}/terraform-reports
+      - name: Assert - Verify outcome and lint diagnostics
+        id: verify
+        if: always()
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          SCENARIO: ${{ matrix.result }}
+          OUTCOME: ${{ steps.validate.outcome }}
+          EXPECTED_VERSION: ${{ matrix.override || matrix.pin }}
+          EVIDENCE_DIRECTORY: ${{ runner.temp }}/terraform-reports
+        with:
+          script: |
+            const assert = require('node:assert/strict');
+            const { PublishedReports } = require('./tests/helpers/published-reports.cjs');
+            const { SCENARIO, OUTCOME } = process.env;
+            assert.equal(OUTCOME, SCENARIO === 'success' ? 'success' : 'failure');
+            const [report] = await new PublishedReports(context).read(1);
+            assert.equal(report.result.outcome, OUTCOME);
+            if (process.env.EXPECTED_VERSION) assert.equal(report.result.variant.runtime, process.env.EXPECTED_VERSION);
+            assert.deepEqual(report.result.errors, []);
+            const [lint] = report.result.reports;
+            assert.equal(lint.kind, 'lint');
+            const expected = {
+              'formatting-failure': 'main.tf',
+              'validation-failure': 'nested/main.tf',
+            }[SCENARIO];
+            assert.equal(lint.issues, expected ? 1 : 0);
+            if (expected) {
+              const { diagnostics } = JSON.parse(report.text);
+              assert.equal(diagnostics[0].severity, 'ERROR');
+              assert.equal(diagnostics[0].location.path, expected);
+              assert.ok(diagnostics[0].location.range.start.line > 0);
+              assert.doesNotMatch(report.text, /var\.undeclared|snippet|detail/);
+            }
+      - name: Cleanup - Discard verified negative fixtures
+        if: ${{ steps.verify.outcome == 'success' && steps.validate.outcome == 'failure' }}
+        uses: hoverkraft-tech/ci-github-common/actions/quality/discard-report-fixtures@8a59f38999bcf4993b2edcaa43522d5d3d39078f # 7.0.2
+        with:
+          artifact-ids: ${{ steps.validate.outputs.report-artifact-id }}
