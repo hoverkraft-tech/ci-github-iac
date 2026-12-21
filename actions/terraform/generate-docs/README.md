@@ -28,7 +28,7 @@ This action only edits the checkout; callers own committing or publishing change
 ## Usage
 
 ```yaml
-- uses: hoverkraft-tech/ci-github-iac/actions/terraform/generate-docs@1d2a3a8c1c413a8a8719c2ba3f136bd065c46e70 # 2.0.0
+- uses: hoverkraft-tech/ci-github-iac/actions/terraform/generate-docs@48e1e6ed800fcb4d7b8f7f5dc7a76b5b14252c1f # 2.0.1
   with:
     # Checkout-relative root containing Terraform modules to document.
     # Default: `.`

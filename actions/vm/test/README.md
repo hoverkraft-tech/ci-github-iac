@@ -72,7 +72,7 @@ Never use pull_request_target to execute untrusted suites.
 ## Usage
 
 ```yaml
-- uses: hoverkraft-tech/ci-github-iac/actions/vm/test@1d2a3a8c1c413a8a8719c2ba3f136bd065c46e70 # 2.0.0
+- uses: hoverkraft-tech/ci-github-iac/actions/vm/test@48e1e6ed800fcb4d7b8f7f5dc7a76b5b14252c1f # 2.0.1
   with:
     # VM reference returned by vm/create in the same job; works with either backend.
     # This input is required.
