@@ -35,7 +35,7 @@ docs: ## Generate the README catalog and component guides
 		-v "$(CURDIR):/workspace" \
 		-u "$(HOST_UID):$(HOST_GID)" \
 		-e GITHUB_TOKEN \
-		ghcr.io/hoverkraft-tech/ci-dokumentor/cli:0.7.0 \
+		ghcr.io/hoverkraft-tech/ci-dokumentor/cli:0.7.1 \
 		generate --source README.md "actions/**/action.{yml,yaml}" ".github/workflows/!(__*).{yml,yaml}"
 
 #############################

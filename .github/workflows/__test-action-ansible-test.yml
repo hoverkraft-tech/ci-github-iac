@@ -59,7 +59,7 @@ jobs:
             steps.fixture.outputs.python-version || '' }}
           sanity-image: ${{ matrix.sanity-image || '' }}
       - name: Assert - Download the Ansible report
-        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@8a59f38999bcf4993b2edcaa43522d5d3d39078f # 7.0.2
+        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@fd66ce494a3ce4df1a2e57ba2b9683ae832a00a8 # 8.0.1
         with:
           artifact-ids: ${{ steps.test.outputs.report-artifact-id }}
           path: ${{ runner.temp }}/native-artifacts-0
@@ -86,6 +86,6 @@ jobs:
             core.setOutput('negative-fixtures', process.env.NEGATIVE_ARTIFACT_IDS);
       - name: Cleanup - Discard ansible-test scenarios negative results
         if: steps.verify-ansible-test-scenarios.outputs.negative-fixtures != ''
-        uses: hoverkraft-tech/ci-github-common/actions/quality/discard-report-fixtures@8a59f38999bcf4993b2edcaa43522d5d3d39078f # 7.0.2
+        uses: hoverkraft-tech/ci-github-common/actions/quality/discard-report-fixtures@fd66ce494a3ce4df1a2e57ba2b9683ae832a00a8 # 8.0.1
         with:
           artifact-ids: ${{ steps.verify-ansible-test-scenarios.outputs.negative-fixtures }}
