@@ -60,7 +60,7 @@ Never execute untrusted tests via pull_request_target.
 ## Usage
 
 ```yaml
-- uses: hoverkraft-tech/ci-github-iac/actions/opentofu/test@48e1e6ed800fcb4d7b8f7f5dc7a76b5b14252c1f # 2.0.1
+- uses: hoverkraft-tech/ci-github-iac/actions/opentofu/test@33d6775c34d91454c813e77cfd0e6ef14bda6b67 # 2.0.2
   with:
     # Checkout-relative module directory containing native OpenTofu tests.
     # This input is required.
