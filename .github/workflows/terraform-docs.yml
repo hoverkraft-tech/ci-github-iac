@@ -35,13 +35,13 @@ jobs:
         with:
           working-directory: ${{ inputs.working-directory }}
       - id: token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           client-id: ${{ inputs.github-app-client-id }}
           private-key: ${{ secrets.github-app-key }}
           permission-contents: write
           permission-pull-requests: write
-      - uses: hoverkraft-tech/ci-github-common/actions/create-and-merge-pull-request@8a59f38999bcf4993b2edcaa43522d5d3d39078f # 7.0.2
+      - uses: hoverkraft-tech/ci-github-common/actions/create-and-merge-pull-request@fd66ce494a3ce4df1a2e57ba2b9683ae832a00a8 # 8.0.1
         with:
           github-token: ${{ steps.token.outputs.token }}
           add-paths: ${{ inputs.working-directory }}/**/README.md

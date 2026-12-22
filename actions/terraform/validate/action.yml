@@ -31,7 +31,7 @@ runs:
   steps:
     - name: Resolve module root
       id: directory
-      uses: hoverkraft-tech/ci-github-common/actions/working-directory@8a59f38999bcf4993b2edcaa43522d5d3d39078f # 7.0.2
+      uses: hoverkraft-tech/ci-github-common/actions/working-directory@fd66ce494a3ce4df1a2e57ba2b9683ae832a00a8 # 8.0.1
       with:
         working-directory: ${{ inputs.working-directory }}
 
@@ -81,7 +81,7 @@ runs:
     - name: Retain Terraform diagnostics
       id: reports
       if: ${{ !cancelled() && steps.validate.outputs.directory != '' }}
-      uses: hoverkraft-tech/ci-github-common/actions/quality/prepare-ci-reports@8a59f38999bcf4993b2edcaa43522d5d3d39078f # 7.0.2
+      uses: hoverkraft-tech/ci-github-common/actions/quality/prepare-ci-reports@fd66ce494a3ce4df1a2e57ba2b9683ae832a00a8 # 8.0.1
       with:
         directory: ${{ steps.validate.outputs.directory }}
         outcome: ${{ steps.validate.outcome }}

@@ -54,7 +54,7 @@ jobs:
           terraform-version: ${{ matrix.override }}
       - name: Assert - Download Terraform report
         if: ${{ !cancelled() && steps.validate.outputs.report-artifact-id != '' }}
-        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@8a59f38999bcf4993b2edcaa43522d5d3d39078f # 7.0.2
+        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@fd66ce494a3ce4df1a2e57ba2b9683ae832a00a8 # 8.0.1
         with:
           artifact-ids: ${{ steps.validate.outputs.report-artifact-id }}
           path: ${{ runner.temp }}/terraform-reports
@@ -93,6 +93,6 @@ jobs:
             }
       - name: Cleanup - Discard verified negative fixtures
         if: ${{ steps.verify.outcome == 'success' && steps.validate.outcome == 'failure' }}
-        uses: hoverkraft-tech/ci-github-common/actions/quality/discard-report-fixtures@8a59f38999bcf4993b2edcaa43522d5d3d39078f # 7.0.2
+        uses: hoverkraft-tech/ci-github-common/actions/quality/discard-report-fixtures@fd66ce494a3ce4df1a2e57ba2b9683ae832a00a8 # 8.0.1
         with:
           artifact-ids: ${{ steps.validate.outputs.report-artifact-id }}
