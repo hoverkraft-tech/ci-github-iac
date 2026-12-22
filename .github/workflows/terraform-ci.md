@@ -40,7 +40,7 @@ on:
 permissions: {}
 jobs:
   terraform-ci:
-    uses: hoverkraft-tech/ci-github-iac/.github/workflows/terraform-ci.yml@48e1e6ed800fcb4d7b8f7f5dc7a76b5b14252c1f # 2.0.1
+    uses: hoverkraft-tech/ci-github-iac/.github/workflows/terraform-ci.yml@33d6775c34d91454c813e77cfd0e6ef14bda6b67 # 2.0.2
     permissions:
       contents: read
     with:
