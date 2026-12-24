@@ -66,13 +66,15 @@ class AnsibleInputs {
 			throw new Error(
 				"ansible-requirements must contain one exact stable ansible-core==X.Y.Z pin.",
 			);
-		this.core.setOutput(
-			"test-playbook",
-			playbook ? this.checkoutPath(playbook) : "",
-		);
+		const playbookPath = playbook ? this.checkoutPath(playbook) : "";
+		this.core.setOutput("test-playbook", playbookPath);
 		const collectionRoot = collection
 			? this.checkoutPath(collection, true)
 			: "";
+		this.core.setOutput(
+			"target",
+			path.relative(this.workspace, playbookPath || collectionRoot) || ".",
+		);
 		if (collectionRoot)
 			this.checkoutPath(path.join(collectionRoot, "galaxy.yml"));
 		const optionalFiles = {

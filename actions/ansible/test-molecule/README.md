@@ -27,6 +27,7 @@
 Run molecule tests and retain validated native evidence for consolidated CI reporting.
 
 Run a native Molecule scenario and publish its Ansible task reports.
+The report identifies the scenario by its checkout-relative directory.
 
 ### Run a scenario
 

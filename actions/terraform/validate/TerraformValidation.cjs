@@ -39,11 +39,19 @@ class TerraformValidation {
 
 	async validateModule(cwd, directory) {
 		const options = { cwd: path.join(cwd, directory) };
-		await this.exec.exec(
-			"terraform",
-			["init", "-backend=false", "-input=false", "-no-color"],
-			options,
-		);
+		try {
+			await this.exec.exec(
+				"terraform",
+				["init", "-backend=false", "-input=false", "-no-color"],
+				options,
+			);
+		} catch (error) {
+			this.diagnostics.push({
+				severity: "ERROR",
+				message: `Terraform init failed in ${directory}. See the job log.`,
+			});
+			throw error;
+		}
 		const { exitCode, stdout } = await this.exec.getExecOutput(
 			"terraform",
 			["validate", "-json"],

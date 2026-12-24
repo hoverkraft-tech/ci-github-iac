@@ -1,4 +1,5 @@
 # Run Ansible tests with maintained upstream actions and native JUnit reports.
+# CI reports distinguish playbooks and collection sanity checks by target and mode.
 #
 # For Ansible integration scenarios with a configurable target environment, use
 # [ansible/test-molecule](../test-molecule/README.md). This action tests Ansible content
@@ -202,5 +203,12 @@ runs:
           steps.sanity.outcome == 'success') && steps.collect.outcome ==
           'success' && 'success' || 'failure' }}
         files: ${{ steps.collect.outputs.report-files }}
-        definition: '{"name":"Ansible
-          tests","reports":[{"kind":"test","pattern":"*.xml"}]}'
+        definition: |
+          {
+            "name": "Ansible tests",
+            "variant": {
+              "mode": ${{ toJSON(steps.inputs.outputs.mode) }},
+              "target": ${{ toJSON(steps.inputs.outputs.target) }}
+            },
+            "reports": [{"kind": "test", "pattern": "*.xml"}]
+          }
