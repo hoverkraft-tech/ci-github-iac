@@ -59,7 +59,7 @@ jobs:
           goss-vars: tests/fixture/goss/vars.json
           test-timeout-minutes: 1
       - name: Assert - Download the successful Goss report
-        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@fd66ce494a3ce4df1a2e57ba2b9683ae832a00a8 # 8.0.1
+        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@e0ea80d168caa4f3dc587cc957e0e4bd086ee33e # 8.1.1
         with:
           artifact-ids: ${{ steps.valid.outputs.report-artifact-id }}
           path: ${{ runner.temp }}/native-artifacts-0
@@ -69,6 +69,7 @@ jobs:
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           EVIDENCE_DIRECTORY: ${{ runner.temp }}/native-artifacts-0
+          BACKEND: ${{ matrix.backend }}
           OUTCOME: ${{ steps.valid.outcome }}
         with:
           script: |
@@ -77,6 +78,8 @@ jobs:
             const published = new PublishedReports(context);
             assert.equal(process.env.OUTCOME, 'success');
             const reports = await published.read(1);
+            assert.equal(reports[0].result.variant.backend, process.env.BACKEND);
+            assert.equal(reports[0].result.variant.suite, 'tests/fixture/goss/valid.yaml');
             assert.ok(reports.some(report => report.files.some(file => file.endsWith('/1-goss.xml'))));
       - name: Act - Validate invalid suite
         if: ${{ !cancelled() && steps.vm.outcome == 'success' }}
@@ -109,7 +112,7 @@ jobs:
           goss-vars: tests/fixture/goss/vars.json
           test-timeout-minutes: 1
       - name: Assert - Download the Goss reports for all runs
-        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@fd66ce494a3ce4df1a2e57ba2b9683ae832a00a8 # 8.0.1
+        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@e0ea80d168caa4f3dc587cc957e0e4bd086ee33e # 8.1.1
         with:
           artifact-ids: ${{ steps.valid.outputs.report-artifact-id }},${{
             steps.invalid.outputs.report-artifact-id }},${{
@@ -144,7 +147,7 @@ jobs:
             core.setOutput('negative-fixtures', process.env.NEGATIVE_ARTIFACT_IDS);
       - name: Cleanup - Discard vm-test guest negative results
         if: steps.verify-vm-test-guest.outputs.negative-fixtures != ''
-        uses: hoverkraft-tech/ci-github-common/actions/quality/discard-report-fixtures@fd66ce494a3ce4df1a2e57ba2b9683ae832a00a8 # 8.0.1
+        uses: hoverkraft-tech/ci-github-common/actions/quality/discard-report-fixtures@e0ea80d168caa4f3dc587cc957e0e4bd086ee33e # 8.1.1
         with:
           artifact-ids: ${{ steps.verify-vm-test-guest.outputs.negative-fixtures }}
       - name: Cleanup - Destroy VM

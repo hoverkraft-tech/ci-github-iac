@@ -27,6 +27,7 @@
 Run vm tests and retain validated native evidence for consolidated CI reporting.
 
 Validate a disposable Linux VM with Goss and publish JUnit results.
+Reports identify the VM backend and checkout-relative Goss suite.
 
 Pass the `vm` output from [vm/create](../create/README.md) in the same job and
 a required checkout-relative `goss-file`. The action works with both creation

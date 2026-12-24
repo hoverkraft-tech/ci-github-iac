@@ -59,6 +59,7 @@ class MoleculeInputs {
 		});
 		for (const [name, value] of Object.entries({
 			scenario: selected,
+			"scenario-path": path.relative(this.checkout, selected) || ".",
 			config,
 			"python-version-file": pythonVersionFile,
 			constraint,

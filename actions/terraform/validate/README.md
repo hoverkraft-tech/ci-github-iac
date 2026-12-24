@@ -22,7 +22,8 @@ Pin the CLI with a terraform entry in the repository root's `.tool-versions`.
 An explicit terraform-version overrides the pin. Without either, the action
 uses its default CLI version. Reports record the installed version.
 Common retains formatting findings and validation diagnostics as a lint report,
-including on failure. Only summaries, severity and source locations are shared.
+including on failure. An initialization error identifies the affected module
+without exposing provider output, configuration values or source snippets.
 Call publish-ci-reports once after all checks to publish annotations and a summary.
 Run on a fresh Linux checkout without production credentials. Invalid modules,
 formatting drift, initialization errors and an empty module selection fail the action.

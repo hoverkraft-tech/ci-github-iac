@@ -16,7 +16,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        result: [success, formatting-failure, validation-failure, empty]
+        result:
+          [success, formatting-failure, init-failure, validation-failure, empty]
         include:
           - result: success
             pin: "1.3.1"
@@ -40,6 +41,10 @@ jobs:
             const file = 'tests/fixture/terraform/main.tf';
             const source = fs.readFileSync(file, 'utf8');
             if (process.env.SCENARIO === 'formatting-failure') fs.writeFileSync(file, source.replace('value       =', 'value='));
+            if (process.env.SCENARIO === 'init-failure') {
+              const nested = 'tests/fixture/terraform/nested/main.tf';
+              fs.writeFileSync(nested, fs.readFileSync(nested, 'utf8').replace('~> 1.3', '= 0.1.0'));
+            }
             if (process.env.SCENARIO === 'validation-failure') {
               const nested = 'tests/fixture/terraform/nested/main.tf';
               fs.writeFileSync(nested, fs.readFileSync(nested, 'utf8').replace('"synthetic"', 'var.undeclared'));
@@ -54,7 +59,7 @@ jobs:
           terraform-version: ${{ matrix.override }}
       - name: Assert - Download Terraform report
         if: ${{ !cancelled() && steps.validate.outputs.report-artifact-id != '' }}
-        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@fd66ce494a3ce4df1a2e57ba2b9683ae832a00a8 # 8.0.1
+        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@e0ea80d168caa4f3dc587cc957e0e4bd086ee33e # 8.1.1
         with:
           artifact-ids: ${{ steps.validate.outputs.report-artifact-id }}
           path: ${{ runner.temp }}/terraform-reports
@@ -83,7 +88,13 @@ jobs:
               'formatting-failure': 'main.tf',
               'validation-failure': 'nested/main.tf',
             }[SCENARIO];
-            assert.equal(lint.issues, expected ? 1 : 0);
+            assert.equal(lint.issues, expected || SCENARIO === 'init-failure' ? 1 : 0);
+            if (SCENARIO === 'init-failure') {
+              const [diagnostic] = JSON.parse(report.text).diagnostics;
+              assert.equal(diagnostic.severity, 'ERROR');
+              assert.match(diagnostic.message, /terraform init failed in nested/i);
+              assert.doesNotMatch(report.text, /0\.1\.0/);
+            }
             if (expected) {
               const { diagnostics } = JSON.parse(report.text);
               assert.equal(diagnostics[0].severity, 'ERROR');
@@ -93,6 +104,6 @@ jobs:
             }
       - name: Cleanup - Discard verified negative fixtures
         if: ${{ steps.verify.outcome == 'success' && steps.validate.outcome == 'failure' }}
-        uses: hoverkraft-tech/ci-github-common/actions/quality/discard-report-fixtures@fd66ce494a3ce4df1a2e57ba2b9683ae832a00a8 # 8.0.1
+        uses: hoverkraft-tech/ci-github-common/actions/quality/discard-report-fixtures@e0ea80d168caa4f3dc587cc957e0e4bd086ee33e # 8.1.1
         with:
           artifact-ids: ${{ steps.validate.outputs.report-artifact-id }}

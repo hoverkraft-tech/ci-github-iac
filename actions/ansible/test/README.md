@@ -27,6 +27,7 @@
 Run Ansible tests and retain validated native evidence for consolidated CI reporting.
 
 Run Ansible tests with maintained upstream actions and native JUnit reports.
+CI reports distinguish playbooks and collection sanity checks by target and mode.
 
 For Ansible integration scenarios with a configurable target environment, use
 [ansible/test-molecule](../test-molecule/README.md). This action tests Ansible content
