@@ -34,7 +34,7 @@ formatting drift, initialization errors and an empty module selection fail the a
 ## Usage
 
 ```yaml
-- uses: hoverkraft-tech/ci-github-iac/actions/terraform/validate@33d6775c34d91454c813e77cfd0e6ef14bda6b67 # 2.0.2
+- uses: hoverkraft-tech/ci-github-iac/actions/terraform/validate@215a558e255af95a05d782f496a77ed723352237 # 2.0.3
   with:
     # Checkout-relative root containing one or more Terraform modules.
     # Default: `.`
