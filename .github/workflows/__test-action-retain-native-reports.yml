@@ -40,7 +40,7 @@ jobs:
             fixture","reports":[{"kind":"test","pattern":"native.xml"}]}'
           outcome: success
       - name: Assert - Download the retained report
-        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@e0ea80d168caa4f3dc587cc957e0e4bd086ee33e # 8.1.1
+        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@a5818491c7501e5e7c8880ddeaf2722ee6d047c0 # 8.1.2
         with:
           artifact-ids: ${{ steps.retain.outputs.artifact-id }}
           path: ${{ runner.temp }}/native-retention-artifacts

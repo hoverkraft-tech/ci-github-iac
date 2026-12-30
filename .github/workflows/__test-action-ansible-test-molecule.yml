@@ -36,7 +36,7 @@ jobs:
           ansible-requirements: tests/fixture/ansible/requirements.txt
           test-timeout-minutes: ${{ matrix.result == 'timeout' && '1' || '5' }}
       - name: Assert - Download the local Molecule report
-        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@e0ea80d168caa4f3dc587cc957e0e4bd086ee33e # 8.1.1
+        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@a5818491c7501e5e7c8880ddeaf2722ee6d047c0 # 8.1.2
         with:
           artifact-ids: ${{ steps.scenario.outputs.report-artifact-id }}
           path: ${{ runner.temp }}/native-artifacts-0
@@ -118,7 +118,7 @@ jobs:
           ansible-requirements: tests/fixture/ansible/requirements.txt
 
       - name: Assert - Download the successful Molecule report
-        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@e0ea80d168caa4f3dc587cc957e0e4bd086ee33e # 8.1.1
+        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@a5818491c7501e5e7c8880ddeaf2722ee6d047c0 # 8.1.2
         with:
           artifact-ids: ${{ steps.molecule-success.outputs.report-artifact-id }}
           path: ${{ runner.temp }}/native-artifacts-1
@@ -163,7 +163,7 @@ jobs:
           ansible-requirements: tests/fixture/ansible/requirements.txt
 
       - name: Assert - Download the Molecule reports for all runs
-        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@e0ea80d168caa4f3dc587cc957e0e4bd086ee33e # 8.1.1
+        uses: hoverkraft-tech/ci-github-common/actions/download-artifact@a5818491c7501e5e7c8880ddeaf2722ee6d047c0 # 8.1.2
         with:
           artifact-ids:
             ${{ steps.molecule-success.outputs.report-artifact-id }},${{
