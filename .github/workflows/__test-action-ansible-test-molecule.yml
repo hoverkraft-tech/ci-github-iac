@@ -67,7 +67,7 @@ jobs:
             core.setOutput('negative-fixtures', process.env.NEGATIVE_ARTIFACT_IDS);
       - name: Cleanup - Discard ansible-test-molecule local negative results
         if: steps.verify-ansible-test-molecule-local.outputs.negative-fixtures != ''
-        uses: hoverkraft-tech/ci-github-common/actions/quality/discard-report-fixtures@e0ea80d168caa4f3dc587cc957e0e4bd086ee33e # 8.1.1
+        uses: hoverkraft-tech/ci-github-common/actions/quality/discard-report-fixtures@a5818491c7501e5e7c8880ddeaf2722ee6d047c0 # 8.1.2
         with:
           artifact-ids: ${{
             steps.verify-ansible-test-molecule-local.outputs.negative-fixtures
@@ -193,7 +193,7 @@ jobs:
             core.setOutput('negative-fixtures', process.env.NEGATIVE_ARTIFACT_IDS);
       - name: Cleanup - Discard ansible-test-molecule vm negative results
         if: steps.verify-ansible-test-molecule-vm.outputs.negative-fixtures != ''
-        uses: hoverkraft-tech/ci-github-common/actions/quality/discard-report-fixtures@e0ea80d168caa4f3dc587cc957e0e4bd086ee33e # 8.1.1
+        uses: hoverkraft-tech/ci-github-common/actions/quality/discard-report-fixtures@a5818491c7501e5e7c8880ddeaf2722ee6d047c0 # 8.1.2
         with:
           artifact-ids: ${{
             steps.verify-ansible-test-molecule-vm.outputs.negative-fixtures }}
